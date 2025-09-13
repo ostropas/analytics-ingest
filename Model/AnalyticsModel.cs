@@ -10,8 +10,22 @@ public class AnalyticsModel
     {
         _analyticsDbContext = analyticsDbContext;
     }
+
+    public async Task AddEvents(IEnumerable<AddEventDTO> addEventDtos)
+    {
+        var analyticsEvent = addEventDtos.Select(DtoToAnalyticsEvent);
+        await _analyticsDbContext.AnalyticsEvents.AddRangeAsync(analyticsEvent);
+        await _analyticsDbContext.SaveChangesAsync();
+    }
     
     public async Task AddEvent(AddEventDTO addEventDto)
+    {
+        var analyticsEvent = DtoToAnalyticsEvent(addEventDto);
+        await _analyticsDbContext.AnalyticsEvents.AddAsync(analyticsEvent);
+        await _analyticsDbContext.SaveChangesAsync();
+    }
+
+    private AnalyticsEvent DtoToAnalyticsEvent(AddEventDTO addEventDto)
     {
         Guid eventId = Guid.NewGuid();
         var analyticsEvent = new AnalyticsEvent
@@ -86,7 +100,6 @@ public class AnalyticsModel
             }
         }
 
-        await _analyticsDbContext.AnalyticsEvents.AddAsync(analyticsEvent);
-        await _analyticsDbContext.SaveChangesAsync();
+        return analyticsEvent;
     }
 }

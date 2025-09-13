@@ -34,6 +34,10 @@ public class Program
         app.MapPost("/addEvent",
             (AddEventRequest request, IAnalyticsPresenter analyticsPresenter) => analyticsPresenter.AddEvent(request))
             .WithName("AddEvent");
+        
+        app.MapPost("/addEvents",
+            (AddEventsRequest request, IAnalyticsPresenter analyticsPresenter) => analyticsPresenter.AddEvents(request))
+            .WithName("AddEvents");
 
         app.Run();
     }

@@ -1,11 +1,53 @@
 @AnalyticsServer_HostAddress = http://localhost:5239
 
-POST {{AnalyticsServer_HostAddress}}/addEvent
+POST {{AnalyticsServer_HostAddress}}/addEvents
 Content-Type: application/json
 Accept: application/json
 
 {
-  "event_name": "UserSignup",
+  "events": [
+    {
+      "event_name": "UserSignupStack",
+      "user_id": "ae2e789b-3a50-4ed5-9afd-0f308c639910",
+      "user_timestamp": "2024-10-01T12:00:00Z",
+      "parameters": [
+        {
+          "name": "text_param",
+          "value": "sample"
+        },
+        {
+          "name": "int_param",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "event_name": "UserSignupStack",
+      "user_id": "ae2e789b-3a50-4ed5-9afd-0f308c639910",
+      "user_timestamp": "2024-10-01T12:00:00Z",
+      "parameters": [
+        {
+          "name": "text_param",
+          "value": "sample"
+        },
+        {
+          "name": "int_param",
+          "value": 60
+        }
+      ]
+    }
+  ]
+}
+
+###
+
+POST {{AnalyticsServer_HostAddress}}/addEvent
+Content-Type: application/json
+Accept: application/json
+
+
+{
+  "event_name": "UserSignupStack",
   "user_id": "ae2e789b-3a50-4ed5-9afd-0f308c639910",
   "user_timestamp": "2024-10-01T12:00:00Z",
   "parameters": [
@@ -15,7 +57,30 @@ Accept: application/json
     },
     {
       "name": "int_param",
-      "value": 20
+      "value": 10
+    }
+  ]
+}
+
+### Bug
+
+POST {{AnalyticsServer_HostAddress}}/addEvent
+Content-Type: application/json
+Accept: application/json
+
+
+{
+  "event_name": "UserSignupStack",
+  "user_id": "ae2e789b-3a50-4ed5-9afd-0f308c639910",
+  "user_timestamp": "2024-10-01T12:00:00Z",
+  "parameters": [
+    {
+      "name": "text_param",
+      "value": "sample"
+    },
+    {
+      "name": "int_param",
+      "value": 10
     }
   ]
 }

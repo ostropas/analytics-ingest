@@ -9,7 +9,44 @@ public class AnalyticsPresenter(AnalyticsModel analyticsModel) : IAnalyticsPrese
 {
     private AnalyticsModel _analyticsModel = analyticsModel;
 
+    private void Validate(AddEventRequest request)
+    {
+        if (string.IsNullOrEmpty(request.EventName))
+            throw new Exception("EventName is required");
+        
+        if (request.UserId == Guid.Empty)
+            throw new Exception("UserId is required");
+
+        foreach (var parameter in request.Parameters)
+        {
+            if (string.IsNullOrEmpty(parameter.Name))
+                throw new Exception("Parameter name is required");
+            
+            if (parameter.Value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
+                throw new Exception("Parameter value is required");
+        }
+    }
+    
+    public async Task<BaseResponse> AddEvents(AddEventsRequest request)
+    {
+        foreach (var requestEvent in request.Events)
+        {
+            Validate(requestEvent);
+        }
+        var dtos = request.Events.Select(ConvertRequestToDto);
+        await _analyticsModel.AddEvents(dtos);
+        return Responses.Ok();
+    }
+
     public async Task<BaseResponse> AddEvent(AddEventRequest request)
+    {
+        Validate(request);
+        var dto = ConvertRequestToDto(request);
+        await _analyticsModel.AddEvent(dto);
+        return Responses.Ok();
+    }
+    
+    private AddEventDTO ConvertRequestToDto(AddEventRequest request)
     {
         var dto = new AddEventDTO
         {
@@ -56,11 +93,10 @@ public class AnalyticsPresenter(AnalyticsModel analyticsModel) : IAnalyticsPrese
             
             var str = parameter.Value.GetString();
             if (str is null)
-                return await Task.FromResult(Responses.Error($"Cant parse parameter {parameter.Name}"));
+                throw new Exception($"Cant parse parameter {parameter.Name}");
             dto.Parameters.Add(new ParameterDTO(parameter.Name, parameter.Value.GetString() ?? string.Empty));
         }
 
-        await _analyticsModel.AddEvent(dto);
-        return Responses.Ok();
+        return dto;
     }
 }
