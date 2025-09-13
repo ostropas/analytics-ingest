@@ -1,0 +1,16 @@
+bin/
+obj/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+http-client.private.env.json
+http-client.env.json.user
+
+# Per-user IDE files
+*.DotSettings.user
+.idea/**/Docker/compose.generated.override.yml

@@ -1,0 +1,6 @@
+@AnalyticsServer_HostAddress = http://localhost:5239
+
+GET {{AnalyticsServer_HostAddress}}/addEvent/
+Accept: application/json
+
+###
