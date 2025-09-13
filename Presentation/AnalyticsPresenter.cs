@@ -32,6 +32,8 @@ public class AnalyticsPresenter(AnalyticsModel analyticsModel) : IAnalyticsPrese
     
     public async Task<BaseResponse> AddEvents(AddEventsRequest request)
     {
+        if (request.Events == null || request.Events.Count == 0)
+            throw new Exception("No events are provided");
         foreach (var requestEvent in request.Events)
         {
             Validate(requestEvent);
@@ -67,32 +69,32 @@ public class AnalyticsPresenter(AnalyticsModel analyticsModel) : IAnalyticsPrese
                 if (parameter.Value.TryGetInt32(out var intValue))
                 {
                     dto.Parameters.Add(new ParameterDTO(parameter.Key, intValue));
-                    break;
+                    continue;
                 }
                 
                 if (parameter.Value.TryGetDouble(out var value))
                 {
                     dto.Parameters.Add(new ParameterDTO(parameter.Key, value));
-                    break;
+                    continue;
                 }
             }
             
             if (parameter.Value.ValueKind is JsonValueKind.False or JsonValueKind.True)
             {
                 dto.Parameters.Add(new ParameterDTO(parameter.Key, parameter.Value.GetBoolean()));
-                break;
+                continue;
             }
 
             if (parameter.Value.TryGetDateTime(out var dateTime))
             {
                 dto.Parameters.Add(new ParameterDTO(parameter.Key, dateTime));
-                break;
+                continue;
             }
             
             if (parameter.Value.TryGetGuid(out var guid))
             {
                 dto.Parameters.Add(new ParameterDTO(parameter.Key, guid));
-                break;
+                continue;
             }
             
             var str = parameter.Value.GetString();
