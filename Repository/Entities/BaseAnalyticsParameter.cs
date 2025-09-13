@@ -3,13 +3,14 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AnalyticsServer.Model;
 
-public abstract class BaseAnalyticsParameter<T>
+public abstract class BaseAnalyticsParameter
 {
-    [Key]
-    public long Id { get; set; }
-    [ForeignKey("AnalyticsEventId")]
-    public long AnalyticsEventId { get; set; }
+    public Guid AnalyticsEventId { get; set; }
     
     public string Name { get; set; }
+}
+
+public abstract class BaseAnalyticsParameter<T> : BaseAnalyticsParameter
+{
     public T Value { get; set; }
 }

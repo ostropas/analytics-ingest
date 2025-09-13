@@ -1,5 +1,6 @@
 using AnalyticsServer.Model;
 using AnalyticsServer.Presentation;
+using AnalyticsServer.Request;
 using ClickHouse.EntityFrameworkCore.Extensions;
 
 namespace AnalyticsServer;
@@ -12,7 +13,6 @@ public class Program
 
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
-        builder.Services.AddHttpContextAccessor();
         
         builder.Services.AddScoped<IAnalyticsPresenter, AnalyticsPresenter>();
         builder.Services.AddScoped<AnalyticsModel>();
@@ -32,7 +32,7 @@ public class Program
         app.UseHttpsRedirection();
 
         app.MapPost("/addEvent",
-            (IAnalyticsPresenter analyticsPresenter) => analyticsPresenter.AddEvent())
+            (AddEventRequest request, IAnalyticsPresenter analyticsPresenter) => analyticsPresenter.AddEvent(request))
             .WithName("AddEvent");
 
         app.Run();
