@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using AnalyticsServer.Repository.Entities;
 
@@ -6,8 +7,8 @@ namespace AnalyticsServer.Model;
 [Table("analytics_events")]
 public class AnalyticsEvent
 {
-    public Guid EventId { get; set; } 
-    
+    [Key]
+    public Guid Id { get; set; } 
     public Guid UserId { get; set; }
     public DateTime UserTimestamp { get; set; }
     public DateTime ServerUTCTimestamp { get; set; }

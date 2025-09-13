@@ -16,7 +16,7 @@ public class AnalyticsModel
         Guid eventId = Guid.NewGuid();
         var analyticsEvent = new AnalyticsEvent
         {
-            EventId = eventId,
+            Id = eventId,
             UserId = addEventDto.UserId,
             UserTimestamp = addEventDto.UserTimestamp,
             EventName = addEventDto.EventName,
