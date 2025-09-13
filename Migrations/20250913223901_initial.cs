@@ -16,6 +16,7 @@ namespace AnalyticsServer.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "UUID", nullable: false),
+                    AppVersion = table.Column<string>(type: "String", nullable: false),
                     UserId = table.Column<Guid>(type: "UUID", nullable: false),
                     UserTimestamp = table.Column<DateTime>(type: "DateTime", nullable: false),
                     ServerUTCTimestamp = table.Column<DateTime>(type: "DateTime", nullable: false),

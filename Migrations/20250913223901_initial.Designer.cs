@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AnalyticsServer.Migrations
 {
     [DbContext(typeof(AnalyticsDbContext))]
-    [Migration("20250913205202_initial")]
+    [Migration("20250913223901_initial")]
     partial class initial
     {
         /// <inheritdoc />
@@ -25,6 +25,10 @@ namespace AnalyticsServer.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("UUID");
+
+                    b.Property<string>("AppVersion")
+                        .IsRequired()
+                        .HasColumnType("String");
 
                     b.Property<string>("EventName")
                         .IsRequired()

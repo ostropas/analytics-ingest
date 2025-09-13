@@ -23,6 +23,10 @@ namespace AnalyticsServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("UUID");
 
+                    b.Property<string>("AppVersion")
+                        .IsRequired()
+                        .HasColumnType("String");
+
                     b.Property<string>("EventName")
                         .IsRequired()
                         .HasColumnType("String");

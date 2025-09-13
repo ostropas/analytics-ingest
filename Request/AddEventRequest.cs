@@ -8,6 +8,10 @@ public class AddEventRequest
     [JsonPropertyName("user_id")]
     [Required]
     public Guid UserId { get; set; } 
+    
+    [JsonPropertyName("app_version")]
+    [Required]
+    public string AppVersion { get; set; }
     [JsonPropertyName("user_timestamp")]
     [Required]
     public DateTime UserTimestamp { get; set; }

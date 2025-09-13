@@ -14,6 +14,9 @@ public class AnalyticsPresenter(AnalyticsModel analyticsModel) : IAnalyticsPrese
         if (string.IsNullOrEmpty(request.EventName))
             throw new Exception("EventName is required");
         
+        if (string.IsNullOrEmpty(request.AppVersion))
+            throw new Exception("AppVersion is required");
+        
         if (request.UserId == Guid.Empty)
             throw new Exception("UserId is required");
 
@@ -51,6 +54,7 @@ public class AnalyticsPresenter(AnalyticsModel analyticsModel) : IAnalyticsPrese
         var dto = new AddEventDTO
         {
             UserId = request.UserId,
+            AppVersion = request.AppVersion,
             UserTimestamp = request.UserTimestamp,
             EventName = request.EventName,
             Parameters = new List<ParameterDTO>()

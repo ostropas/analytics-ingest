@@ -31,6 +31,7 @@ public class AnalyticsModel
         var analyticsEvent = new AnalyticsEvent
         {
             Id = eventId,
+            AppVersion = addEventDto.AppVersion,
             UserId = addEventDto.UserId,
             UserTimestamp = addEventDto.UserTimestamp,
             EventName = addEventDto.EventName,

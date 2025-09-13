@@ -9,6 +9,7 @@ public class AnalyticsEvent
 {
     [Key]
     public Guid Id { get; set; } 
+    public string AppVersion { get; set; }
     public Guid UserId { get; set; }
     public DateTime UserTimestamp { get; set; }
     public DateTime ServerUTCTimestamp { get; set; }

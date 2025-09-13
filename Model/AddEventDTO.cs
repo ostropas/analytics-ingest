@@ -5,6 +5,7 @@ public class AddEventDTO
     public Guid UserId { get; set; } 
     public DateTime UserTimestamp { get; set; }
     public string EventName { get; set; }
+    public string AppVersion { get; set; }
     public List<ParameterDTO> Parameters { get; set; }
 }
 
