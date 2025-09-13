@@ -7,42 +7,24 @@ Accept: application/json
 {
   "events": [
     {
+      "app_version": "1.0.0",
       "event_name": "Ebites sami",
       "user_id": "ae2e789b-3a50-4ed5-9afd-0f308c639910",
       "user_timestamp": "2024-10-01T12:00:00Z",
-      "parameters": [
-        {
-          "name": "text_param",
-          "value": "sample"
-        },
-        {
-          "name": "text_param",
-          "value": "ebal"
-        },
-        {
-          "name": "text_param_2",
-          "value": "govno"
-        },
-        {
-          "name": "int_param",
-          "value": -200
-        }
-      ]
+      "parameters": {
+        "text_param": "sample",
+        "int_param": 100
+      }
     },
     {
+      "app_version": "1.0.0",
       "event_name": "Sosi penis",
       "user_id": "ae2e789b-3a50-4ed5-9afd-0f308c639910",
       "user_timestamp": "2024-10-01T12:00:00Z",
-      "parameters": [
-        {
-          "name": "text_param",
-          "value": "sample"
-        },
-        {
-          "name": "int_param",
-          "value": 60
-        }
-      ]
+      "parameters": {
+        "text_param": "sample1",
+        "int_param": 150
+      }
     }
   ]
 }

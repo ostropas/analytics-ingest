@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace AnalyticsServer.Request;
@@ -19,5 +20,5 @@ public class AddEventRequest
     [Required]
     public string EventName { get; set; }
     [JsonPropertyName("parameters")]
-    public List<AddEventParameterRequest> Parameters { get; set; }
+    public Dictionary<string, JsonElement> Parameters { get; set; }
 }

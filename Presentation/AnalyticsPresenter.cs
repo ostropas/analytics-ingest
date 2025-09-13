@@ -12,17 +12,17 @@ public class AnalyticsPresenter(AnalyticsModel analyticsModel) : IAnalyticsPrese
     private void Validate(AddEventRequest request)
     {
         if (string.IsNullOrEmpty(request.EventName))
-            throw new Exception("EventName is required");
+            throw new Exception("event_name is required");
         
         if (string.IsNullOrEmpty(request.AppVersion))
-            throw new Exception("AppVersion is required");
+            throw new Exception("app_version is required");
         
         if (request.UserId == Guid.Empty)
-            throw new Exception("UserId is required");
+            throw new Exception("user_id is required");
 
         foreach (var parameter in request.Parameters)
         {
-            if (string.IsNullOrEmpty(parameter.Name))
+            if (string.IsNullOrEmpty(parameter.Key))
                 throw new Exception("Parameter name is required");
             
             if (parameter.Value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
@@ -66,39 +66,39 @@ public class AnalyticsPresenter(AnalyticsModel analyticsModel) : IAnalyticsPrese
             {
                 if (parameter.Value.TryGetInt32(out var intValue))
                 {
-                    dto.Parameters.Add(new ParameterDTO(parameter.Name, intValue));
+                    dto.Parameters.Add(new ParameterDTO(parameter.Key, intValue));
                     break;
                 }
                 
                 if (parameter.Value.TryGetDouble(out var value))
                 {
-                    dto.Parameters.Add(new ParameterDTO(parameter.Name, value));
+                    dto.Parameters.Add(new ParameterDTO(parameter.Key, value));
                     break;
                 }
             }
             
             if (parameter.Value.ValueKind is JsonValueKind.False or JsonValueKind.True)
             {
-                dto.Parameters.Add(new ParameterDTO(parameter.Name, parameter.Value.GetBoolean()));
+                dto.Parameters.Add(new ParameterDTO(parameter.Key, parameter.Value.GetBoolean()));
                 break;
             }
 
             if (parameter.Value.TryGetDateTime(out var dateTime))
             {
-                dto.Parameters.Add(new ParameterDTO(parameter.Name, dateTime));
+                dto.Parameters.Add(new ParameterDTO(parameter.Key, dateTime));
                 break;
             }
             
             if (parameter.Value.TryGetGuid(out var guid))
             {
-                dto.Parameters.Add(new ParameterDTO(parameter.Name, guid));
+                dto.Parameters.Add(new ParameterDTO(parameter.Key, guid));
                 break;
             }
             
             var str = parameter.Value.GetString();
             if (str is null)
-                throw new Exception($"Cant parse parameter {parameter.Name}");
-            dto.Parameters.Add(new ParameterDTO(parameter.Name, parameter.Value.GetString() ?? string.Empty));
+                throw new Exception($"Cant parse parameter {parameter.Key}");
+            dto.Parameters.Add(new ParameterDTO(parameter.Key, parameter.Value.GetString() ?? string.Empty));
         }
 
         return dto;
