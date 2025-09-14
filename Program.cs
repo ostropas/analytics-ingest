@@ -1,5 +1,6 @@
 using AnalyticsServer.Caching;
 using AnalyticsServer.Model;
+using AnalyticsServer.Model.Pool;
 using AnalyticsServer.Presentation;
 using AnalyticsServer.Repository;
 using AnalyticsServer.Request;
@@ -19,6 +20,7 @@ public class Program
         
         builder.Services.AddScoped<IAnalyticsPresenter, AnalyticsPresenter>();
         builder.Services.AddSingleton<IDataPool, DataPool>();
+        builder.Services.AddSingleton<IObjectPool, ObjectPool>();
         builder.Services.AddSingleton<ICacheService<string>, CacheService<string>>();
         builder.Services.AddScoped<AnalyticsModel>();
         builder.Services.AddTransient<AnalyticsDbContext>();

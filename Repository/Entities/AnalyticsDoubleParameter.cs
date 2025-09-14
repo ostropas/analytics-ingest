@@ -1,7 +1,16 @@
 namespace AnalyticsServer.Repository.Entities;
 
-public struct AnalyticsDoubleParameter(Guid id, Guid analyticsEventId, string name, double value)
+public struct AnalyticsDoubleParameter
 {
-    public readonly object[] Values = [id, analyticsEventId, name, value];
     public const string TableName = "analytics_double_parameters";
+    public readonly object[] Values;
+
+    public AnalyticsDoubleParameter(Guid id, Guid analyticsEventId, string name, double value, object[] array)
+    {
+        array[0] = id;
+        array[1] = analyticsEventId;
+        array[2] = name;
+        array[3] = value;
+        Values = array;
+    }
 }
