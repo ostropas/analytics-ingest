@@ -37,19 +37,14 @@ Accept: application/json
 
 
 {
+  "app_version": "1.0.0",
   "event_name": "UserSignupStack",
   "user_id": "ae2e789b-3a50-4ed5-9afd-0f308c639910",
   "user_timestamp": "2024-10-01T12:00:00Z",
-  "parameters": [
-    {
-      "name": "text_param",
-      "value": "sample"
-    },
-    {
-      "name": "int_param",
-      "value": 10
-    }
-  ]
+  "parameters": {
+    "text_param": "sample1",
+    "int_param": 150
+  }
 }
 
 ### Bug

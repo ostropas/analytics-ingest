@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using AnalyticsServer.Repository.Entities;
 
 namespace AnalyticsServer.Model;
@@ -13,16 +14,14 @@ public class AnalyticsModel
 
     public async Task AddEvents(IEnumerable<AddEventDTO> addEventDtos)
     {
-        var analyticsEvent = addEventDtos.Select(DtoToAnalyticsEvent);
-        await _analyticsDbContext.AnalyticsEvents.AddRangeAsync(analyticsEvent);
-        await _analyticsDbContext.SaveChangesAsync();
+        var analyticsEvents = addEventDtos.Select(DtoToAnalyticsEvent);
+        await _analyticsDbContext.InsertEventsAsync(analyticsEvents);
     }
     
     public async Task AddEvent(AddEventDTO addEventDto)
     {
         var analyticsEvent = DtoToAnalyticsEvent(addEventDto);
-        await _analyticsDbContext.AnalyticsEvents.AddAsync(analyticsEvent);
-        await _analyticsDbContext.SaveChangesAsync();
+        await _analyticsDbContext.InsertEventAsync(analyticsEvent);
     }
 
     private AnalyticsEvent DtoToAnalyticsEvent(AddEventDTO addEventDto)

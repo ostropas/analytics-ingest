@@ -1,15 +1,14 @@
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AnalyticsServer.Model;
 
 public abstract class BaseAnalyticsParameter
 {
-    [ForeignKey("analytics_events")]
+    [Column("analytics_event_id")]
     public Guid AnalyticsEventId { get; set; }
-    [Key]
+    [Column("id")]
     public Guid Id { get; set; }
-    
+    [Column("name")]
     public string Name { get; set; }
 }
 

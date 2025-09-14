@@ -1,7 +1,7 @@
 using AnalyticsServer.Model;
 using AnalyticsServer.Presentation;
 using AnalyticsServer.Request;
-using ClickHouse.EntityFrameworkCore.Extensions;
+using ClickHouse.Client.ADO;
 
 namespace AnalyticsServer;
 
@@ -16,10 +16,11 @@ public class Program
         
         builder.Services.AddScoped<IAnalyticsPresenter, AnalyticsPresenter>();
         builder.Services.AddScoped<AnalyticsModel>();
+        builder.Services.AddScoped<AnalyticsDbContext>();
+        builder.Services.AddSingleton<DataSchemeUtil>();
         
         var connectionString = builder.Configuration.GetConnectionString("ClickHouse");
-        builder.Services.AddDbContext<AnalyticsDbContext>(options =>
-            options.UseClickHouse(connectionString));
+        builder.Services.AddScoped<ClickHouseConnection>(opt => new ClickHouseConnection(connectionString));
 
         var app = builder.Build();
 

@@ -7,7 +7,6 @@ namespace AnalyticsServer.Model;
 [Table("analytics_events")]
 public class AnalyticsEvent
 {
-    [Key]
     public Guid Id { get; set; } 
     public string AppVersion { get; set; }
     public Guid UserId { get; set; }
