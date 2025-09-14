@@ -40,6 +40,6 @@ public class DataPool : IDataPool
     {
         var t = typeof(T);
         var pool = (ArrayPool<T>)_pools[t];
-        pool.Return(buffer);
+        pool.Return(buffer, true);
     }
 }
