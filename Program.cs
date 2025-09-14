@@ -1,5 +1,6 @@
 using AnalyticsServer.Model;
 using AnalyticsServer.Presentation;
+using AnalyticsServer.Repository;
 using AnalyticsServer.Request;
 using ClickHouse.Client.ADO;
 
@@ -13,14 +14,17 @@ public class Program
 
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
+        builder.Services.AddMemoryCache();
+        builder.Services.AddHostedService<AnalyticsEventBufferService>();
         
         builder.Services.AddScoped<IAnalyticsPresenter, AnalyticsPresenter>();
         builder.Services.AddScoped<AnalyticsModel>();
-        builder.Services.AddScoped<AnalyticsDbContext>();
+        builder.Services.AddTransient<AnalyticsDbContext>();
+        builder.Services.AddSingleton<Func<AnalyticsDbContext>>(sp => sp.GetRequiredService<AnalyticsDbContext>);
         builder.Services.AddSingleton<DataSchemeUtil>();
         
         var connectionString = builder.Configuration.GetConnectionString("ClickHouse");
-        builder.Services.AddScoped<ClickHouseConnection>(opt => new ClickHouseConnection(connectionString));
+        builder.Services.AddTransient<ClickHouseConnection>(opt => new ClickHouseConnection(connectionString));
 
         var app = builder.Build();
 

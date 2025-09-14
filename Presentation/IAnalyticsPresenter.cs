@@ -5,6 +5,6 @@ namespace AnalyticsServer.Presentation;
 
 public interface IAnalyticsPresenter
 {
-   Task<BaseResponse> AddEvent(AddEventRequest request);
-   Task<BaseResponse> AddEvents(AddEventsRequest request);
+   BaseResponse AddEvent(AddEventRequest request);
+   BaseResponse AddEvents(AddEventsRequest request);
 }

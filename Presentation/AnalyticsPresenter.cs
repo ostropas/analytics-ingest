@@ -30,7 +30,7 @@ public class AnalyticsPresenter(AnalyticsModel analyticsModel) : IAnalyticsPrese
         }
     }
     
-    public async Task<BaseResponse> AddEvents(AddEventsRequest request)
+    public BaseResponse AddEvents(AddEventsRequest request)
     {
         if (request.Events == null || request.Events.Count == 0)
             throw new Exception("No events are provided");
@@ -39,15 +39,15 @@ public class AnalyticsPresenter(AnalyticsModel analyticsModel) : IAnalyticsPrese
             Validate(requestEvent);
         }
         var dtos = request.Events.Select(ConvertRequestToDto);
-        await _analyticsModel.AddEvents(dtos);
+        _analyticsModel.AddEvents(dtos);
         return Responses.Ok();
     }
 
-    public async Task<BaseResponse> AddEvent(AddEventRequest request)
+    public BaseResponse AddEvent(AddEventRequest request)
     {
         Validate(request);
         var dto = ConvertRequestToDto(request);
-        await _analyticsModel.AddEvent(dto);
+        _analyticsModel.AddEvent(dto);
         return Responses.Ok();
     }
     

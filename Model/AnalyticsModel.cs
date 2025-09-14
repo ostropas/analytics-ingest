@@ -1,27 +1,26 @@
-using System.Diagnostics;
 using AnalyticsServer.Repository.Entities;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace AnalyticsServer.Model;
 
-public class AnalyticsModel
+public class AnalyticsModel(IMemoryCache memoryCache)
 {
-    private AnalyticsDbContext _analyticsDbContext;
+    private IMemoryCache _memoryCache = memoryCache;
 
-    public AnalyticsModel(AnalyticsDbContext analyticsDbContext)
+    public void AddEvents(IEnumerable<AddEventDTO> addEventDtos)
     {
-        _analyticsDbContext = analyticsDbContext;
-    }
-
-    public async Task AddEvents(IEnumerable<AddEventDTO> addEventDtos)
-    {
-        var analyticsEvents = addEventDtos.Select(DtoToAnalyticsEvent);
-        await _analyticsDbContext.InsertEventsAsync(analyticsEvents);
+        var analyticsEvents = addEventDtos.Select(DtoToAnalyticsEvent).ToList();
+        var buffer = _memoryCache.GetOrCreate(MemoryCacheKeys.KAnalyticCacheKey, entry => new List<AnalyticsEvent>());
+        buffer.AddRange(analyticsEvents);
+        _memoryCache.Set(MemoryCacheKeys.KAnalyticCacheKey, buffer);
     }
     
-    public async Task AddEvent(AddEventDTO addEventDto)
+    public void AddEvent(AddEventDTO addEventDto)
     {
-        var analyticsEvent = DtoToAnalyticsEvent(addEventDto);
-        await _analyticsDbContext.InsertEventAsync(analyticsEvent);
+        var analyticsEvents = DtoToAnalyticsEvent(addEventDto);
+        var buffer = _memoryCache.GetOrCreate(MemoryCacheKeys.KAnalyticCacheKey, entry => new List<AnalyticsEvent>());
+        buffer.AddRange(analyticsEvents);
+        _memoryCache.Set(MemoryCacheKeys.KAnalyticCacheKey, buffer);
     }
 
     private AnalyticsEvent DtoToAnalyticsEvent(AddEventDTO addEventDto)
@@ -35,12 +34,7 @@ public class AnalyticsModel
             UserTimestamp = addEventDto.UserTimestamp,
             EventName = addEventDto.EventName,
             ServerUTCTimestamp = DateTime.UtcNow,
-            BoolParameters = new List<AnalyticsBoolParameter>(),
-            IntParameters = new List<AnalyticsIntParameter>(),
-            DoubleParameters = new List<AnalyticsDoubleParameter>(),
-            StringParameters = new List<AnalyticsStringParameter>(),
-            GuidParameters = new List<AnalyticsGuidParameter>(),
-            DateTimeParameters = new List<AnalyticsDateTimeParameter>()
+            Parameters = new List<BaseAnalyticsParameter>(),
         };
         
         foreach (var parameter in addEventDto.Parameters)
@@ -48,7 +42,7 @@ public class AnalyticsModel
             switch (parameter.Value)
             {
                case int intValue:
-                   analyticsEvent.IntParameters.Add(new AnalyticsIntParameter
+                   analyticsEvent.Parameters.Add(new AnalyticsIntParameter
                    {
                        AnalyticsEventId = eventId,
                        Name = parameter.Name,
@@ -56,7 +50,7 @@ public class AnalyticsModel
                    });
                    break;
                 case double doubleValue:
-                   analyticsEvent.DoubleParameters.Add(new AnalyticsDoubleParameter
+                   analyticsEvent.Parameters.Add(new AnalyticsDoubleParameter
                    {
                        AnalyticsEventId = eventId,
                        Name = parameter.Name,
@@ -64,7 +58,7 @@ public class AnalyticsModel
                    });
                    break;
                 case bool boolValue:
-                   analyticsEvent.BoolParameters.Add(new AnalyticsBoolParameter()
+                   analyticsEvent.Parameters.Add(new AnalyticsBoolParameter()
                    {
                        AnalyticsEventId = eventId,
                        Name = parameter.Name,
@@ -72,7 +66,7 @@ public class AnalyticsModel
                    });
                    break;
                 case Guid guidValue:
-                   analyticsEvent.GuidParameters.Add(new AnalyticsGuidParameter()
+                   analyticsEvent.Parameters.Add(new AnalyticsGuidParameter()
                    {
                        AnalyticsEventId = eventId,
                        Name = parameter.Name,
@@ -80,7 +74,7 @@ public class AnalyticsModel
                    });
                    break;
                 case DateTime dateTimeValue:
-                    analyticsEvent.DateTimeParameters.Add(new AnalyticsDateTimeParameter()
+                    analyticsEvent.Parameters.Add(new AnalyticsDateTimeParameter()
                     {
                         AnalyticsEventId = eventId,
                         Name = parameter.Name,
@@ -88,7 +82,7 @@ public class AnalyticsModel
                     });
                     break;
                 case string stringValue:
-                    analyticsEvent.StringParameters.Add(new AnalyticsStringParameter()
+                    analyticsEvent.Parameters.Add(new AnalyticsStringParameter()
                     {
                         AnalyticsEventId = eventId,
                         Name = parameter.Name,
