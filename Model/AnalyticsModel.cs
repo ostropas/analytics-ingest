@@ -1,11 +1,10 @@
+using AnalyticsServer.Caching;
 using AnalyticsServer.Repository.Entities;
-using Microsoft.Extensions.Caching.Memory;
 
 namespace AnalyticsServer.Model;
 
-public class AnalyticsModel(IMemoryCache memoryCache)
+public class AnalyticsModel(ICacheService<string> _memoryCache)
 {
-    private IMemoryCache _memoryCache = memoryCache;
     public void AddEvents(AnalyticsEvent[] analyticsEvents, int count) => AddRange(MemoryCacheKeys.KAnalyticCacheKey, analyticsEvents, count);
     public void AddEvent(AnalyticsEvent analyticsEvents) => Add(MemoryCacheKeys.KAnalyticCacheKey, analyticsEvents);
     public void AddBoolParameters(AnalyticsBoolParameter[] parameters, int count) => AddRange(MemoryCacheKeys.KBoolParameterKey, parameters, count);
@@ -18,16 +17,14 @@ public class AnalyticsModel(IMemoryCache memoryCache)
 
     private void Add<T>(string cacheKey, T obj) where T : struct
     {
-        var buffer = _memoryCache.GetOrCreate(cacheKey, entry => new BufferObject<T>());
+        var buffer = _memoryCache.GetOrCreate<BufferObject<T>>(cacheKey);
         buffer.Add(obj);
-        _memoryCache.Set(cacheKey, buffer);
     }
     
     private void AddRange<T>(string cacheKey, T[] objs, int count) where T : struct
     {
         if (objs.Length == 0) return;
-        var buffer = _memoryCache.GetOrCreate(cacheKey, entry => new BufferObject<T>());
+        var buffer = _memoryCache.GetOrCreate<BufferObject<T>>(cacheKey);
         buffer.AddRange(objs, count);
-        _memoryCache.Set(cacheKey, buffer);
     }
 }

@@ -1,3 +1,4 @@
+using AnalyticsServer.Caching;
 using AnalyticsServer.Model;
 using AnalyticsServer.Presentation;
 using AnalyticsServer.Repository;
@@ -14,11 +15,11 @@ public class Program
 
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
-        builder.Services.AddMemoryCache();
         builder.Services.AddHostedService<AnalyticsEventBufferService>();
         
         builder.Services.AddScoped<IAnalyticsPresenter, AnalyticsPresenter>();
         builder.Services.AddSingleton<IDataPool, DataPool>();
+        builder.Services.AddSingleton<ICacheService<string>, CacheService<string>>();
         builder.Services.AddScoped<AnalyticsModel>();
         builder.Services.AddTransient<AnalyticsDbContext>();
         builder.Services.AddSingleton<Func<AnalyticsDbContext>>(sp => sp.GetRequiredService<AnalyticsDbContext>);

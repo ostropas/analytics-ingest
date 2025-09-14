@@ -1,10 +1,10 @@
+using AnalyticsServer.Caching;
 using AnalyticsServer.Repository;
 using AnalyticsServer.Repository.Entities;
-using Microsoft.Extensions.Caching.Memory;
 
 namespace AnalyticsServer.Model;
 
-public class AnalyticsEventBufferService(IMemoryCache _memoryCache, IDataPool _dataPool, Func<AnalyticsDbContext> dbContextFactory, IConfiguration configuration) : BackgroundService
+public class AnalyticsEventBufferService(ICacheService<string> _cacheService, IDataPool _dataPool, Func<AnalyticsDbContext> dbContextFactory, IConfiguration configuration) : BackgroundService
 {
     private int _bufferAwaitSeconds = int.Parse(configuration["BufferAwaitSeconds"] ?? "1");
     private readonly object _bufferLock = new();
@@ -16,10 +16,9 @@ public class AnalyticsEventBufferService(IMemoryCache _memoryCache, IDataPool _d
     
     private (Task, IDisposable?) Insert<T>(string cacheName, Func<T[], int, AnalyticsDbContext, Task> func) where T : struct
     {
-        if (!_memoryCache.TryGetValue(cacheName, out BufferObject<T> buffer) || buffer.Count <= 0)
-        {
+        var buffer = _cacheService.GetOrCreate<BufferObject<T>>(cacheName);
+        if (buffer.Count == 0)
             return (Task.CompletedTask, null);
-        }
         
         Task task = Task.CompletedTask;
         var combinedDisposable = new CombinedDisposable();
@@ -32,7 +31,6 @@ public class AnalyticsEventBufferService(IMemoryCache _memoryCache, IDataPool _d
             lock (_bufferLock)
             {
                 buffer.CopyTo(ref copy, true);
-                _memoryCache.Set(cacheName, buffer);
             }
 
             var eventsContext = dbContextFactory.Invoke();
