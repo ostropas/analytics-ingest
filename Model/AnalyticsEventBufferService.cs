@@ -7,6 +7,7 @@ namespace AnalyticsServer.Model;
 public class AnalyticsEventBufferService(ICacheService<string> _cacheService, IDataPool _dataPool, Func<AnalyticsDbContext> dbContextFactory, IConfiguration configuration) : BackgroundService
 {
     private int _bufferAwaitSeconds = int.Parse(configuration["BufferAwaitSeconds"] ?? "1");
+    private int _bufferMaxSize = int.Parse(configuration["BufferMaxSize"] ?? "1");
     private readonly object _bufferLock = new();
     
     private const int _insertCount = 7;
@@ -106,8 +107,16 @@ public class AnalyticsEventBufferService(ICacheService<string> _cacheService, ID
                 _disposables.Clear();
                 _tasks.Clear();
             }
-            
-            await Task.Delay(TimeSpan.FromSeconds(_bufferAwaitSeconds), stoppingToken);
+
+            var buffer = _cacheService.GetOrCreate<BufferObject<AnalyticsEvent>>(MemoryCacheKeys.KAnalyticCacheKey);
+            int time = 0;
+            int step = 100;
+
+            while (time < _bufferAwaitSeconds * 1000 && buffer.Count < _bufferMaxSize)
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(step), stoppingToken);
+                time += step;
+            }
         }
     }
 }
