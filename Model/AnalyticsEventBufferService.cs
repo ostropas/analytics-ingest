@@ -26,6 +26,7 @@ public class AnalyticsEventBufferService(IMemoryCache _memoryCache, IDataPool _d
         try
         {
             int count = buffer.Count;
+            if (count == 0) return (task, null);
             var copy = _dataPool.GetBuffer<T>(buffer.Count);
             combinedDisposable.Add(new ActionDisposable<T[]>(ref copy, _dataPool.ReturnBuffer));
             lock (_bufferLock)
@@ -93,18 +94,21 @@ public class AnalyticsEventBufferService(IMemoryCache _memoryCache, IDataPool _d
             var stringRes = Insert<AnalyticsStringParameter>(MemoryCacheKeys.KStringParameterKey,
                 (e, count, context) => context.InsertStringParametersAsync(e, count));
             AddToCache(stringRes);
-    
-            Console.WriteLine("Flushing analytics event buffer to database...");
-            await Task.WhenAll(_tasks);
-            Console.WriteLine("Flush complete.");
 
-            foreach (var disposable in _disposables)
+            if (_tasks.Count > 0)
             {
-                disposable.Dispose();
-            }
+                Console.WriteLine("Flushing analytics event buffer to database...");
+                await Task.WhenAll(_tasks);
+                Console.WriteLine("Flush complete.");
 
-            _disposables.Clear();
-            _tasks.Clear();
+                foreach (var disposable in _disposables)
+                {
+                    disposable.Dispose();
+                }
+
+                _disposables.Clear();
+                _tasks.Clear();
+            }
             
             await Task.Delay(TimeSpan.FromSeconds(_bufferAwaitSeconds), stoppingToken);
         }

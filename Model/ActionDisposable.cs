@@ -7,6 +7,7 @@ public class ActionDisposable<T> : IDisposable
 
     public ActionDisposable(ref T obj, Action<T> action)
     {
+        _obj = obj;
         _action = action;
     }
 
@@ -18,7 +19,7 @@ public class ActionDisposable<T> : IDisposable
 
 public class CombinedDisposable : IDisposable
 {
-    private List<IDisposable> _disposables;
+    private List<IDisposable> _disposables = new();
     
     public void Add(IDisposable disposable)
     {

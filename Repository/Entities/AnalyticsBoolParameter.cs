@@ -4,5 +4,4 @@ public struct AnalyticsBoolParameter(Guid id, Guid analyticsEventId, string name
 {
     public readonly object[] Values = [id, analyticsEventId, name, value];
     public const string TableName = "analytics_bool_parameters";
-    public const ParameterType PType = ParameterType.Bool;
 }

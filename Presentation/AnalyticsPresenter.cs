@@ -61,15 +61,16 @@ public class AnalyticsPresenter(AnalyticsModel _analyticsModel, IDataPool _dataP
             out var doubleParameters,
             out var guidParameters,
             out var intParameters,
-            out var stringParameters);
+            out var stringParameters,
+            out var parametersCount);
         
         _analyticsModel.AddEvent(analyticsEvent);
-        _analyticsModel.AddBoolParameters(boolParameters);
-        _analyticsModel.AddDateTimeParameters(dateTimeParameters);
-        _analyticsModel.AddDoubleParameters(doubleParameters);
-        _analyticsModel.AddGuidParameters(guidParameters);
-        _analyticsModel.AddIntParameters(intParameters);
-        _analyticsModel.AddStringParameters(stringParameters);
+        _analyticsModel.AddBoolParameters(boolParameters, parametersCount[typeof(AnalyticsBoolParameter)]);
+        _analyticsModel.AddDateTimeParameters(dateTimeParameters, parametersCount[typeof(AnalyticsDateTimeParameter)]);
+        _analyticsModel.AddDoubleParameters(doubleParameters, parametersCount[typeof(AnalyticsDoubleParameter)]);
+        _analyticsModel.AddGuidParameters(guidParameters, parametersCount[typeof(AnalyticsGuidParameter)]);
+        _analyticsModel.AddIntParameters(intParameters, parametersCount[typeof(AnalyticsIntParameter)]);
+        _analyticsModel.AddStringParameters(stringParameters, parametersCount[typeof(AnalyticsStringParameter)]);
     }
 
     private void AddParameter<T>(ref T[] array, Dictionary<Type, int> parametersCount, T value) where T : struct
@@ -78,6 +79,10 @@ public class AnalyticsPresenter(AnalyticsModel _analyticsModel, IDataPool _dataP
         if (!parametersCount.TryGetValue(type, out int count))
         {
             parametersCount[type] = count = 0;
+        }
+
+        if (count == 0)
+        {
             array = _dataPool.GetBuffer<T>(5);
         }
         
@@ -119,8 +124,8 @@ public class AnalyticsPresenter(AnalyticsModel _analyticsModel, IDataPool _dataP
         out AnalyticsDoubleParameter[] doubleParameters,
         out AnalyticsGuidParameter[] guidParameters,
         out AnalyticsIntParameter[] intParameters,
-        out AnalyticsStringParameter[] stringParameters
-        )
+        out AnalyticsStringParameter[] stringParameters,
+        out Dictionary<Type, int> parametersCount)
     {
         var id = Guid.NewGuid();
         analyticsEvent = new AnalyticsEvent(id, request.AppVersion, request.UserId, request.UserTimestamp, DateTime.UtcNow, request.EventName); 
@@ -131,7 +136,15 @@ public class AnalyticsPresenter(AnalyticsModel _analyticsModel, IDataPool _dataP
         intParameters = Array.Empty<AnalyticsIntParameter>();
         stringParameters = Array.Empty<AnalyticsStringParameter>();
         
-        Dictionary<Type, int> parametersCount = new();
+        parametersCount = new();
+        {
+            parametersCount[typeof(AnalyticsBoolParameter)] = 0;
+            parametersCount[typeof(AnalyticsDateTimeParameter)] = 0;
+            parametersCount[typeof(AnalyticsDoubleParameter)] = 0;
+            parametersCount[typeof(AnalyticsGuidParameter)] = 0;
+            parametersCount[typeof(AnalyticsIntParameter)] = 0;
+            parametersCount[typeof(AnalyticsStringParameter)] = 0;
+        }
 
         foreach (var parameter in request.Parameters)
         {

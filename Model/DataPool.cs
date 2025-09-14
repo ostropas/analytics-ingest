@@ -1,4 +1,5 @@
 using System.Buffers;
+using AnalyticsServer.Repository.Entities;
 
 namespace AnalyticsServer.Model;
 
@@ -14,18 +15,24 @@ public class DataPool : IDataPool
 
     public DataPool()
     {
-        _pools[typeof(bool)] = ArrayPool<bool>.Create();
-        _pools[typeof(DateTime)] = ArrayPool<DateTime>.Create();
-        _pools[typeof(int)] = ArrayPool<int>.Create();
-        _pools[typeof(double)] = ArrayPool<double>.Create();
-        _pools[typeof(string)] = ArrayPool<string>.Create();
-        _pools[typeof(Guid)] = ArrayPool<Guid>.Create();
+        _pools[typeof(AnalyticsEvent)] = ArrayPool<AnalyticsEvent>.Create();
+        _pools[typeof(AnalyticsBoolParameter)] = ArrayPool<AnalyticsBoolParameter>.Create();
+        _pools[typeof(AnalyticsDateTimeParameter)] = ArrayPool<AnalyticsDateTimeParameter>.Create();
+        _pools[typeof(AnalyticsIntParameter)] = ArrayPool<AnalyticsIntParameter>.Create();
+        _pools[typeof(AnalyticsDoubleParameter)] = ArrayPool<AnalyticsDoubleParameter>.Create();
+        _pools[typeof(AnalyticsStringParameter)] = ArrayPool<AnalyticsStringParameter>.Create();
+        _pools[typeof(AnalyticsGuidParameter)] = ArrayPool<AnalyticsGuidParameter>.Create();
     }
 
     public T[] GetBuffer<T>(int minLength)
     {
         var t = typeof(T);
-        var pool = (ArrayPool<T>)_pools[t];
+        if (!_pools.TryGetValue(t, out var res))
+        {
+            res = ArrayPool<AnalyticsEvent>.Create();
+            _pools[t] = res;
+        }
+        var pool = (ArrayPool<T>)res;
         return pool.Rent(minLength);
     }
 

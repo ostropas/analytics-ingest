@@ -1,46 +1,38 @@
+using System.Collections.Concurrent;
+
 namespace AnalyticsServer.Model;
 
 public class BufferObject<T>
 {
-    private T[] _items = new T[0];
-    private int _count;
+    ConcurrentQueue<T> _queue = new();
     
-    public int Count => _count;
+    public int Count => _queue.Count;
 
     public void Add(T item)
     {
-        if (_count == _items.Length)
-        {
-            Array.Resize(ref _items, _count + 1);
-        }
-        _items[_count - 1] = item;
-        _count++;
+        _queue.Enqueue(item);
     }
 
-    public void AddRange(T[] items)
+    public void AddRange(T[] items, int count)
     {
-        int targetLength = _count + items.Length;
-        if (targetLength > _items.Length)
+        for (int i = 0; i < count; i++)
         {
-            int newSize = Math.Max(targetLength, _items.Length * 2);
-            Array.Resize(ref _items, newSize);
+            _queue.Enqueue(items[i]);
         }
-        Array.Copy(items, 0, _items, _count, items.Length);
-        _count = targetLength;
     }
     
     public void CopyTo(ref T[] array)
     {
-        if (array.Length < _items.Length)
+        if (array.Length < _queue.Count)
         {
-            Array.Resize(ref array, _items.Length);
+            Array.Resize(ref array, _queue.Count * 2);
         }
-        Array.Copy(_items, array, _count);
+
+        _queue.CopyTo(array, 0);
     }
     
     public void Clear()
     {
-        Array.Clear(_items, 0, _count);
-        _count = 0;
+        _queue.Clear();
     }
 }

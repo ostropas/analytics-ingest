@@ -4,5 +4,4 @@ public struct AnalyticsDoubleParameter(Guid id, Guid analyticsEventId, string na
 {
     public readonly object[] Values = [id, analyticsEventId, name, value];
     public const string TableName = "analytics_double_parameters";
-    public const ParameterType PType = ParameterType.Double;
 }
