@@ -12,7 +12,7 @@ public class DataSchemeUtil
         return GetTableName(type);
     }
     
-    private string GetTableName(Type type)
+    public string GetTableName(Type type)
     {
         if (_typesCaches.TryGetValue(type, out var info))
             return info.TableName;

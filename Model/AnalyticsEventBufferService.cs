@@ -16,12 +16,20 @@ public class AnalyticsEventBufferService(IMemoryCache memoryCache, Func<Analytic
                 try
                 {
                     Console.WriteLine("Flushing analytics event buffer to database...");
+                    
                     var context = dbContextFactory.Invoke();
                     await context.InsertEventsAsync(buffer);
+                    var groupedByType = buffer
+                        .SelectMany(be => be.Parameters)
+                        .GroupBy(p => p.GetType());
+                    foreach (var group in groupedByType)
+                    {
+                        await context.InsertParametersAsync(group.Key, group);
+                    }
+                    
                     buffer.Clear();
                     memoryCache.Set(MemoryCacheKeys.KAnalyticCacheKey, buffer);
                     Console.WriteLine("Flush complete.");
-                    throw new Exception("A che");
                 }
                 catch (Exception e)
                 {

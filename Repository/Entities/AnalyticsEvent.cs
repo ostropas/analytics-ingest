@@ -5,7 +5,7 @@ using AnalyticsServer.Repository.Entities;
 namespace AnalyticsServer.Model;
 
 [Table("analytics_events")]
-public class AnalyticsEvent
+public class AnalyticsEvent : Entity
 {
     public Guid Id { get; set; } 
     public string AppVersion { get; set; }
@@ -16,13 +16,5 @@ public class AnalyticsEvent
     
     public ICollection<BaseAnalyticsParameter> Parameters { get; set; }
     
-    public static List<(string, Func<AnalyticsEvent, object>)> Properties =
-    [
-        (nameof(Id), ae => ae.Id),
-        (nameof(AppVersion), ae => ae.AppVersion),
-        (nameof(UserId), ae => ae.UserId),
-        (nameof(UserTimestamp), ae => ae.UserTimestamp),
-        (nameof(ServerUTCTimestamp), ae => ae.ServerUTCTimestamp),
-        (nameof(EventName), ae => ae.EventName)
-    ];
+    public override object[] Values => [Id, AppVersion, UserId, UserTimestamp, ServerUTCTimestamp, EventName];
 }
