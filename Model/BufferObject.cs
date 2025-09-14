@@ -5,34 +5,55 @@ namespace AnalyticsServer.Model;
 public class BufferObject<T>
 {
     ConcurrentQueue<T> _queue = new();
+    ReaderWriterLockSlim _lock = new();
     
     public int Count => _queue.Count;
 
     public void Add(T item)
     {
-        _queue.Enqueue(item);
+        _lock.EnterReadLock();
+        try
+        {
+            _queue.Enqueue(item);
+        }
+        finally
+        {
+            _lock.ExitReadLock();
+        }
     }
 
     public void AddRange(T[] items, int count)
     {
-        for (int i = 0; i < count; i++)
+        _lock.EnterReadLock();
+        try
         {
-            _queue.Enqueue(items[i]);
+            for (int i = 0; i < count; i++)
+            {
+                _queue.Enqueue(items[i]);
+            }
+        }
+        finally
+        {
+            _lock.ExitReadLock();
         }
     }
     
-    public void CopyTo(ref T[] array)
+    public void CopyTo(ref T[] array, bool clearOriginal)
     {
-        if (array.Length < _queue.Count)
+        _lock.EnterWriteLock();
+        try
         {
-            Array.Resize(ref array, _queue.Count * 2);
-        }
+            if (array.Length < _queue.Count)
+            {
+                Array.Resize(ref array, _queue.Count * 2);
+            }
 
-        _queue.CopyTo(array, 0);
-    }
-    
-    public void Clear()
-    {
-        _queue.Clear();
+            _queue.CopyTo(array, 0);
+            if (clearOriginal) _queue.Clear();
+        }
+        finally
+        {
+            _lock.ExitWriteLock();
+        }
     }
 }

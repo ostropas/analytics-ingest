@@ -31,8 +31,7 @@ public class AnalyticsEventBufferService(IMemoryCache _memoryCache, IDataPool _d
             combinedDisposable.Add(new ActionDisposable<T[]>(ref copy, _dataPool.ReturnBuffer));
             lock (_bufferLock)
             {
-                buffer.CopyTo(ref copy);
-                buffer.Clear();
+                buffer.CopyTo(ref copy, true);
                 _memoryCache.Set(cacheName, buffer);
             }
 
