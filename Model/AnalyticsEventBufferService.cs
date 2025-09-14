@@ -1,41 +1,111 @@
 using AnalyticsServer.Repository;
+using AnalyticsServer.Repository.Entities;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace AnalyticsServer.Model;
 
-public class AnalyticsEventBufferService(IMemoryCache memoryCache, Func<AnalyticsDbContext> dbContextFactory, IConfiguration configuration) : BackgroundService
+public class AnalyticsEventBufferService(IMemoryCache _memoryCache, IDataPool _dataPool, Func<AnalyticsDbContext> dbContextFactory, IConfiguration configuration) : BackgroundService
 {
     private int _bufferAwaitSeconds = int.Parse(configuration["BufferAwaitSeconds"] ?? "1");
+    private readonly object _bufferLock = new();
+    
+    private const int _insertCount = 7;
+    
+    private List<IDisposable> _disposables = new(_insertCount);
+    private List<Task> _tasks = new(_insertCount);
+    
+    private (Task, IDisposable?) Insert<T>(string cacheName, Func<T[], int, AnalyticsDbContext, Task> func) where T : struct
+    {
+        if (!_memoryCache.TryGetValue(cacheName, out BufferObject<T> buffer) || buffer.Count <= 0)
+        {
+            return (Task.CompletedTask, null);
+        }
+        
+        Task task = Task.CompletedTask;
+        var combinedDisposable = new CombinedDisposable();
+        try
+        {
+            int count = buffer.Count;
+            var copy = _dataPool.GetBuffer<T>(buffer.Count);
+            combinedDisposable.Add(new ActionDisposable<T[]>(ref copy, _dataPool.ReturnBuffer));
+            lock (_bufferLock)
+            {
+                buffer.CopyTo(ref copy);
+                buffer.Clear();
+                _memoryCache.Set(cacheName, buffer);
+            }
+
+            var eventsContext = dbContextFactory.Invoke();
+            combinedDisposable.Add(eventsContext);
+            task = func(copy, count, eventsContext);
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+        }
+
+        return (task, combinedDisposable);
+    }
+
+    private void AddToCache((Task, IDisposable?) val)
+    {
+        var (task, disposable) = val;
+        if (!task.IsCompleted)
+        {
+            _tasks.Add(task);
+        }
+
+        if (disposable != null)
+        {
+            _disposables.Add(disposable);
+        }
+    }
     
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        Console.WriteLine("Flush await seconds: " + _bufferAwaitSeconds);
         while (!stoppingToken.IsCancellationRequested)
         {
-            if (memoryCache.TryGetValue(MemoryCacheKeys.KAnalyticCacheKey, out List<AnalyticsEvent> buffer) && buffer.Count > 0)
+            var eventRes = Insert<AnalyticsEvent>(MemoryCacheKeys.KAnalyticCacheKey,
+                (e, count, context) => context.InsertEventsAsync(e, count));
+            AddToCache(eventRes);
+            
+            var boolRes = Insert<AnalyticsBoolParameter>(MemoryCacheKeys.KBoolParameterKey,
+                (e, count, context) => context.InsertBooleanParametersAsync(e, count));
+            AddToCache(boolRes);
+            
+            var dateTimeRes = Insert<AnalyticsDateTimeParameter>(MemoryCacheKeys.KDateTimeParameterKey,
+                (e, count, context) => context.InsertDateTimeParametersAsync(e, count));
+            AddToCache(dateTimeRes);
+            
+            var doubleRes = Insert<AnalyticsDoubleParameter>(MemoryCacheKeys.KDoubleParameterKey,
+                (e, count, context) => context.InsertDoubleTimeParametersAsync(e, count));
+            AddToCache(doubleRes);
+            
+            var guidRes = Insert<AnalyticsGuidParameter>(MemoryCacheKeys.KGuidParameterKey,
+                (e, count, context) => context.InsertGuidParametersAsync(e, count));
+            AddToCache(guidRes);
+            
+            var intRes = Insert<AnalyticsIntParameter>(MemoryCacheKeys.KIntParameterKey,
+                (e, count, context) => context.InsertIntParametersAsync(e, count));
+            AddToCache(intRes);
+            
+            var stringRes = Insert<AnalyticsStringParameter>(MemoryCacheKeys.KStringParameterKey,
+                (e, count, context) => context.InsertStringParametersAsync(e, count));
+            AddToCache(stringRes);
+    
+            Console.WriteLine("Flushing analytics event buffer to database...");
+            await Task.WhenAll(_tasks);
+            Console.WriteLine("Flush complete.");
+
+            foreach (var disposable in _disposables)
             {
-                try
-                {
-                    Console.WriteLine("Flushing analytics event buffer to database...");
-                    
-                    var context = dbContextFactory.Invoke();
-                    await context.InsertEventsAsync(buffer);
-                    var groupedByType = buffer
-                        .SelectMany(be => be.Parameters)
-                        .GroupBy(p => p.GetType());
-                    foreach (var group in groupedByType)
-                    {
-                        await context.InsertParametersAsync(group.Key, group);
-                    }
-                    
-                    buffer.Clear();
-                    memoryCache.Set(MemoryCacheKeys.KAnalyticCacheKey, buffer);
-                    Console.WriteLine("Flush complete.");
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine(e);
-                }
+                disposable.Dispose();
             }
+
+            _disposables.Clear();
+            _tasks.Clear();
+            
             await Task.Delay(TimeSpan.FromSeconds(_bufferAwaitSeconds), stoppingToken);
         }
     }

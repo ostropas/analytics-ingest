@@ -1,7 +1,8 @@
-using System.ComponentModel.DataAnnotations.Schema;
-using AnalyticsServer.Model;
-
 namespace AnalyticsServer.Repository.Entities;
 
-[Table("analytics_bool_parameters")]
-public class AnalyticsBoolParameter : BaseAnalyticsParameter<bool> {}
+public struct AnalyticsBoolParameter(Guid id, Guid analyticsEventId, string name, bool value)
+{
+    public readonly object[] Values = [id, analyticsEventId, name, value];
+    public const string TableName = "analytics_bool_parameters";
+    public const ParameterType PType = ParameterType.Bool;
+}

@@ -4,17 +4,14 @@ using AnalyticsServer.Repository.Entities;
 
 namespace AnalyticsServer.Model;
 
-[Table("analytics_events")]
-public class AnalyticsEvent : Entity
+public struct AnalyticsEvent(
+    Guid id,
+    string appVersion,
+    Guid userId,
+    DateTime userTimestamp,
+    DateTime serverUtcTimestamp,
+    string eventName)
 {
-    public Guid Id { get; set; } 
-    public string AppVersion { get; set; }
-    public Guid UserId { get; set; }
-    public DateTime UserTimestamp { get; set; }
-    public DateTime ServerUTCTimestamp { get; set; }
-    public string EventName { get; set; }
-    
-    public ICollection<BaseAnalyticsParameter> Parameters { get; set; }
-    
-    public override object[] Values => [Id, AppVersion, UserId, UserTimestamp, ServerUTCTimestamp, EventName];
+    public readonly object[] Values = [id, appVersion, userId, userTimestamp, serverUtcTimestamp, eventName];
+    public const string TableName = "analytics_events";
 }

@@ -18,10 +18,10 @@ public class Program
         builder.Services.AddHostedService<AnalyticsEventBufferService>();
         
         builder.Services.AddScoped<IAnalyticsPresenter, AnalyticsPresenter>();
+        builder.Services.AddSingleton<IDataPool, DataPool>();
         builder.Services.AddScoped<AnalyticsModel>();
         builder.Services.AddTransient<AnalyticsDbContext>();
         builder.Services.AddSingleton<Func<AnalyticsDbContext>>(sp => sp.GetRequiredService<AnalyticsDbContext>);
-        builder.Services.AddSingleton<DataSchemeUtil>();
         
         var connectionString = builder.Configuration.GetConnectionString("ClickHouse");
         builder.Services.AddTransient<ClickHouseConnection>(opt => new ClickHouseConnection(connectionString));
@@ -41,7 +41,7 @@ public class Program
             .WithName("AddEvent");
         
         app.MapPost("/addEvents",
-            (AddEventsRequest request, IAnalyticsPresenter analyticsPresenter) => analyticsPresenter.AddEvents(request))
+            (AddEventsRequest request, IAnalyticsPresenter analyticsPresenter) => analyticsPresenter.AddEvents(request.Events))
             .WithName("AddEvents");
 
         app.Run();

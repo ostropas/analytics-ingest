@@ -6,5 +6,5 @@ namespace AnalyticsServer.Presentation;
 public interface IAnalyticsPresenter
 {
    BaseResponse AddEvent(AddEventRequest request);
-   BaseResponse AddEvents(AddEventsRequest request);
+   public BaseResponse AddEvents(ICollection<AddEventRequest> request);
 }

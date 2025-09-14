@@ -1,7 +1,8 @@
-using System.ComponentModel.DataAnnotations.Schema;
-using AnalyticsServer.Model;
-
 namespace AnalyticsServer.Repository.Entities;
 
-[Table("analytics_double_parameters")]
-public class AnalyticsDoubleParameter : BaseAnalyticsParameter<double> {}
+public struct AnalyticsDoubleParameter(Guid id, Guid analyticsEventId, string name, double value)
+{
+    public readonly object[] Values = [id, analyticsEventId, name, value];
+    public const string TableName = "analytics_double_parameters";
+    public const ParameterType PType = ParameterType.Double;
+}

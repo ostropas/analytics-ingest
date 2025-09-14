@@ -6,94 +6,28 @@ namespace AnalyticsServer.Model;
 public class AnalyticsModel(IMemoryCache memoryCache)
 {
     private IMemoryCache _memoryCache = memoryCache;
+    public void AddEvents(AnalyticsEvent[] analyticsEvents) => AddRange(MemoryCacheKeys.KAnalyticCacheKey, analyticsEvents);
+    public void AddEvent(AnalyticsEvent analyticsEvents) => Add(MemoryCacheKeys.KAnalyticCacheKey, analyticsEvents);
+    public void AddBoolParameters(AnalyticsBoolParameter[] parameters) => AddRange(MemoryCacheKeys.KBoolParameterKey, parameters);
+    public void AddDateTimeParameters(AnalyticsDateTimeParameter[] parameters) => AddRange(MemoryCacheKeys.KDateTimeParameterKey, parameters);
+    public void AddDoubleParameters(AnalyticsDoubleParameter[] parameters) => AddRange(MemoryCacheKeys.KDoubleParameterKey, parameters);
+    public void AddGuidParameters(AnalyticsGuidParameter[] parameters) => AddRange(MemoryCacheKeys.KGuidParameterKey, parameters);
+    public void AddIntParameters(AnalyticsIntParameter[] parameters) => AddRange(MemoryCacheKeys.KIntParameterKey, parameters);
+    public void AddStringParameters(AnalyticsStringParameter[] parameters) => AddRange(MemoryCacheKeys.KStringParameterKey, parameters);
+    
 
-    public void AddEvents(IEnumerable<AddEventDTO> addEventDtos)
+    private void Add<T>(string cacheKey, T obj) where T : struct
     {
-        var analyticsEvents = addEventDtos.Select(DtoToAnalyticsEvent).ToList();
-        var buffer = _memoryCache.GetOrCreate(MemoryCacheKeys.KAnalyticCacheKey, entry => new List<AnalyticsEvent>());
-        buffer.AddRange(analyticsEvents);
-        _memoryCache.Set(MemoryCacheKeys.KAnalyticCacheKey, buffer);
+        var buffer = _memoryCache.GetOrCreate(cacheKey, entry => new BufferObject<T>());
+        buffer.Add(obj);
+        _memoryCache.Set(cacheKey, buffer);
     }
     
-    public void AddEvent(AddEventDTO addEventDto)
+    private void AddRange<T>(string cacheKey, T[] objs) where T : struct
     {
-        var analyticsEvents = DtoToAnalyticsEvent(addEventDto);
-        var buffer = _memoryCache.GetOrCreate(MemoryCacheKeys.KAnalyticCacheKey, entry => new List<AnalyticsEvent>());
-        buffer.AddRange(analyticsEvents);
-        _memoryCache.Set(MemoryCacheKeys.KAnalyticCacheKey, buffer);
-    }
-
-    private AnalyticsEvent DtoToAnalyticsEvent(AddEventDTO addEventDto)
-    {
-        Guid eventId = Guid.NewGuid();
-        var analyticsEvent = new AnalyticsEvent
-        {
-            Id = eventId,
-            AppVersion = addEventDto.AppVersion,
-            UserId = addEventDto.UserId,
-            UserTimestamp = addEventDto.UserTimestamp,
-            EventName = addEventDto.EventName,
-            ServerUTCTimestamp = DateTime.UtcNow,
-            Parameters = new List<BaseAnalyticsParameter>(),
-        };
-        
-        foreach (var parameter in addEventDto.Parameters)
-        {
-            switch (parameter.Value)
-            {
-               case int intValue:
-                   analyticsEvent.Parameters.Add(new AnalyticsIntParameter
-                   {
-                       AnalyticsEventId = eventId,
-                       Name = parameter.Name,
-                       Value = intValue
-                   });
-                   break;
-                case double doubleValue:
-                   analyticsEvent.Parameters.Add(new AnalyticsDoubleParameter
-                   {
-                       AnalyticsEventId = eventId,
-                       Name = parameter.Name,
-                       Value = doubleValue
-                   });
-                   break;
-                case bool boolValue:
-                   analyticsEvent.Parameters.Add(new AnalyticsBoolParameter()
-                   {
-                       AnalyticsEventId = eventId,
-                       Name = parameter.Name,
-                       Value = boolValue
-                   });
-                   break;
-                case Guid guidValue:
-                   analyticsEvent.Parameters.Add(new AnalyticsGuidParameter()
-                   {
-                       AnalyticsEventId = eventId,
-                       Name = parameter.Name,
-                       Value = guidValue
-                   });
-                   break;
-                case DateTime dateTimeValue:
-                    analyticsEvent.Parameters.Add(new AnalyticsDateTimeParameter()
-                    {
-                        AnalyticsEventId = eventId,
-                        Name = parameter.Name,
-                        Value = dateTimeValue
-                    });
-                    break;
-                case string stringValue:
-                    analyticsEvent.Parameters.Add(new AnalyticsStringParameter()
-                    {
-                        AnalyticsEventId = eventId,
-                        Name = parameter.Name,
-                        Value = stringValue
-                    });
-                    break;
-                default:
-                    throw new Exception("Unknown parameter type");
-            }
-        }
-
-        return analyticsEvent;
+        if (objs.Length == 0) return;
+        var buffer = _memoryCache.GetOrCreate(cacheKey, entry => new BufferObject<T>());
+        buffer.AddRange(objs);
+        _memoryCache.Set(cacheKey, buffer);
     }
 }

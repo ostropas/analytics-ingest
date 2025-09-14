@@ -1,7 +1,8 @@
-using System.ComponentModel.DataAnnotations.Schema;
-using AnalyticsServer.Model;
-
 namespace AnalyticsServer.Repository.Entities;
 
-[Table("analytics_guid_parameters")]
-public class AnalyticsGuidParameter : BaseAnalyticsParameter<Guid> {}
+public struct AnalyticsGuidParameter(Guid id, Guid analyticsEventId, string name, Guid value)
+{
+    public readonly object[] Values = [id, analyticsEventId, name, value];
+    public const string TableName = "analytics_guid_parameters";
+    public const ParameterType PType = ParameterType.Guid;
+}
