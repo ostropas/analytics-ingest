@@ -13,17 +13,11 @@ Accept: application/json
       "user_timestamp": "2024-10-01T12:00:00Z",
       "parameters": {
         "text_param": "sample",
-        "int_param": 100
-      }
-    },
-    {
-      "app_version": "1.0.0",
-      "event_name": "Sosi penis",
-      "user_id": "ae2e789b-3a50-4ed5-9afd-0f308c639910",
-      "user_timestamp": "2024-10-01T12:00:00Z",
-      "parameters": {
-        "text_param": "sample1",
-        "int_param": 150
+        "int_param": 100,
+        "double_param": 2.5,
+        "bool_param": false,
+        "test_time": "2024-10-01T12:00:00Z",
+        "test_guid": "ae2e789b-3a50-4ed5-9afd-0f308c639910"
       }
     }
   ]

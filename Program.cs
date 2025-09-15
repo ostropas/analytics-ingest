@@ -36,6 +36,20 @@ public class Program
         {
             app.MapOpenApi();
         }
+        
+        var apiKey = builder.Configuration.GetValue<string>("ApiKey");
+        if (!string.IsNullOrEmpty(apiKey))
+            app.Use(async (context, next) =>
+            {
+                if (!context.Request.Headers.TryGetValue("X-API-KEY", out var extractedApiKey) ||
+                    extractedApiKey != apiKey)
+                {
+                    context.Response.StatusCode = 401;
+                    await context.Response.WriteAsync("Unauthorized");
+                    return;
+                }
+                await next();
+            });
 
         app.UseHttpsRedirection();
 
