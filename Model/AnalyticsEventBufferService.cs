@@ -75,7 +75,7 @@ public class AnalyticsEventBufferService : BackgroundService
     private void AddToCache((Task, IDisposable?) val)
     {
         var (task, disposable) = val;
-        if (!task.IsCompleted)
+        if (!task.IsCompleted || task.Exception != null)
         {
             _tasks.Add(task);
         }
@@ -130,7 +130,14 @@ public class AnalyticsEventBufferService : BackgroundService
             if (_tasks.Count > 0)
             {
                 Console.WriteLine("Flushing analytics event buffer to database...");
-                await Task.WhenAll(_tasks);
+                try
+                {
+                    await Task.WhenAll(_tasks);
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine(e);
+                }
                 Console.WriteLine("Flush complete.");
 
                 foreach (var disposable in _disposables)
