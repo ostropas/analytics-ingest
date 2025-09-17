@@ -1,14 +1,28 @@
 ﻿# Secrets come from the .env file next to this compose file (see .env.example).
 # Compose refuses to start if a variable is missing.
 services:
-  analyticsserver:
+
+  server:
     image: pasmen/analyticsserver:latest
-    build:
-      context: .
-      dockerfile: Dockerfile
     ports:
       - "5239:8080"
     environment:
       DOTNET_ENVIRONMENT: Production
-      DB_CONNECTION_STRING: "Host=localhost;Protocol=http;Port=8123;Database=default;User=default;Password=${CLICKHOUSE_PASSWORD:?CLICKHOUSE_PASSWORD is not set, see .env.example}"
+      DB_CONNECTION_STRING: "Host=database;Protocol=http;Port=8123;Database=default;User=default;Password=${CLICKHOUSE_PASSWORD:?CLICKHOUSE_PASSWORD is not set, see .env.example}"
       API_KEY: "${API_KEY:?API_KEY is not set, see .env.example}"
+
+  database:
+    image: clickhouse/clickhouse-server:latest
+    # Bound to loopback only: the server container reaches ClickHouse over the
+    # compose network, and local tools reach it through localhost or an SSH tunnel.
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:?CLICKHOUSE_PASSWORD is not set, see .env.example}"
+
+volumes:
+  clickhouse_data:
