@@ -31,13 +31,16 @@ public class AnalyticsPresenter : IAnalyticsPresenter
         if (request.UserId == Guid.Empty)
             throw new Exception("user_id is required");
 
-        foreach (var parameter in request.Parameters)
+        if (request.Parameters != null)
         {
-            if (string.IsNullOrEmpty(parameter.Key))
-                throw new Exception("Parameter name is required");
-            
-            if (parameter.Value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
-                throw new Exception("Parameter value is required");
+            foreach (var parameter in request.Parameters)
+            {
+                if (string.IsNullOrEmpty(parameter.Key))
+                    throw new Exception("Parameter name is required");
+                
+                if (parameter.Value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
+                    throw new Exception("Parameter value is required");
+            }
         }
     }
     
@@ -159,6 +162,8 @@ public class AnalyticsPresenter : IAnalyticsPresenter
             parametersCount[typeof(AnalyticsStringParameter)] = 0;
         }
 
+        if (request.Parameters == null) return;
+        
         foreach (var parameter in request.Parameters)
         {
             var array = _objectPool.Rent(4);

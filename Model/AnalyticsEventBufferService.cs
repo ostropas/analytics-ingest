@@ -145,6 +145,7 @@ public class AnalyticsEventBufferService : BackgroundService
             var buffer = _cacheService.GetOrCreate<BufferObject<AnalyticsEvent>>(MemoryCacheKeys.KAnalyticCacheKey);
             int time = 0;
             int step = 100;
+            
 
             while (time < _bufferAwaitSeconds * 1000 && buffer.Count < _bufferMaxSize)
             {
