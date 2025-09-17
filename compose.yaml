@@ -1,0 +1,14 @@
+﻿# Secrets come from the .env file next to this compose file (see .env.example).
+# Compose refuses to start if a variable is missing.
+services:
+  analyticsserver:
+    image: analyticsserver
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5239:8080"
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      DB_CONNECTION_STRING: "Host=localhost;Protocol=http;Port=8123;Database=default;User=default;Password=${CLICKHOUSE_PASSWORD:?CLICKHOUSE_PASSWORD is not set, see .env.example}"
+      API_KEY: "${API_KEY:?API_KEY is not set, see .env.example}"

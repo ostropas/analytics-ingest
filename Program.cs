@@ -26,7 +26,8 @@ public class Program
         builder.Services.AddTransient<AnalyticsDbContext>();
         builder.Services.AddSingleton<Func<AnalyticsDbContext>>(sp => sp.GetRequiredService<AnalyticsDbContext>);
         
-        var connectionString = builder.Configuration.GetConnectionString("ClickHouse");
+        var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING") ??
+                               builder.Configuration.GetConnectionString("ClickHouse");
         builder.Services.AddTransient<ClickHouseConnection>(opt => new ClickHouseConnection(connectionString));
 
         var app = builder.Build();
@@ -37,7 +38,13 @@ public class Program
             app.MapOpenApi();
         }
         
-        var apiKey = builder.Configuration.GetValue<string>("ApiKey");
+        var apiKey = Environment.GetEnvironmentVariable("API_KEY") ??
+                     builder.Configuration.GetValue<string>("ApiKey");
+        // Without a key the API-key check below is skipped entirely, so outside
+        // Development a missing key must stop the app instead of opening the API.
+        if (string.IsNullOrEmpty(apiKey) && !app.Environment.IsDevelopment())
+            throw new InvalidOperationException(
+                "API key is not configured. Set the API_KEY environment variable.");
         if (!string.IsNullOrEmpty(apiKey))
             app.Use(async (context, next) =>
             {
