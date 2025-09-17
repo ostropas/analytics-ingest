@@ -58,8 +58,6 @@ public class Program
                 await next();
             });
 
-        app.UseHttpsRedirection();
-
         app.MapPost("/addEvent",
             (AddEventRequest request, IAnalyticsPresenter analyticsPresenter) => analyticsPresenter.AddEvent(request))
             .WithName("AddEvent");

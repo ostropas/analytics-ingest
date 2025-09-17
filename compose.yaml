@@ -2,7 +2,7 @@
 # Compose refuses to start if a variable is missing.
 services:
   analyticsserver:
-    image: analyticsserver
+    image: pasmen/analyticsserver:latest
     build:
       context: .
       dockerfile: Dockerfile
