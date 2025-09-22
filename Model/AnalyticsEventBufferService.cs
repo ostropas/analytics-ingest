@@ -129,7 +129,6 @@ public class AnalyticsEventBufferService : BackgroundService
 
             if (_tasks.Count > 0)
             {
-                Console.WriteLine("Flushing analytics event buffer to database...");
                 try
                 {
                     await Task.WhenAll(_tasks);
@@ -138,7 +137,6 @@ public class AnalyticsEventBufferService : BackgroundService
                 {
                     Console.WriteLine(e);
                 }
-                Console.WriteLine("Flush complete.");
 
                 foreach (var disposable in _disposables)
                 {
