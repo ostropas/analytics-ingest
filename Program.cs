@@ -17,7 +17,7 @@ public class Program
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
         builder.Services.AddHostedService<AnalyticsEventBufferService>();
-        
+
         builder.Services.AddScoped<IAnalyticsPresenter, AnalyticsPresenter>();
         builder.Services.AddSingleton<IDataPool, DataPool>();
         builder.Services.AddSingleton<IObjectPool, ObjectPool>();
@@ -25,7 +25,7 @@ public class Program
         builder.Services.AddScoped<AnalyticsModel>();
         builder.Services.AddTransient<AnalyticsDbContext>();
         builder.Services.AddSingleton<Func<AnalyticsDbContext>>(sp => sp.GetRequiredService<AnalyticsDbContext>);
-        
+
         var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING") ??
                                builder.Configuration.GetConnectionString("ClickHouse");
         builder.Services.AddTransient<ClickHouseConnection>(opt => new ClickHouseConnection(connectionString));
@@ -37,7 +37,7 @@ public class Program
         {
             app.MapOpenApi();
         }
-        
+
         var apiKey = Environment.GetEnvironmentVariable("API_KEY") ??
                      builder.Configuration.GetValue<string>("ApiKey");
         // Without a key the API-key check below is skipped entirely, so outside
@@ -55,16 +55,24 @@ public class Program
                     await context.Response.WriteAsync("Unauthorized");
                     return;
                 }
+
                 await next();
             });
 
         app.MapPost("/addEvent",
-            (AddEventRequest request, IAnalyticsPresenter analyticsPresenter) => analyticsPresenter.AddEvent(request))
+                (AddEventRequest request, IAnalyticsPresenter analyticsPresenter) =>
+                    analyticsPresenter.AddEvent(request))
             .WithName("AddEvent");
-        
+
         app.MapPost("/addEvents",
-            (AddEventsRequest request, IAnalyticsPresenter analyticsPresenter) => analyticsPresenter.AddEvents(request.Events))
+                (AddEventsRequest request, IAnalyticsPresenter analyticsPresenter) =>
+                    analyticsPresenter.AddEvents(request.Events))
             .WithName("AddEvents");
+
+        app.MapGet("/adjust/{type}",
+                (string type, HttpContext context, IAnalyticsPresenter analyticsPresenter) =>
+                    analyticsPresenter.AddAdjustEvent(type, context))
+            .WithName("AdjustInstall");
 
         app.Run();
     }

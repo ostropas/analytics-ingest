@@ -1,6 +1,23 @@
+# {{ApiKey}} comes from http-client.private.env.json (not committed), environment "dev":
+# { "dev": { "ApiKey": "..." } }
 @AnalyticsServer_HostAddress = http://localhost:5239
 
+GET {{AnalyticsServer_HostAddress}}/adjust/install?adgroup_name={adgroup_name}&campaign_name={campaign_name}&app_version=256&creative_name={creative_name}&is_organic=true&app_id={app_id}&android_id={android_id}&idfa={idfa}&user_id=ae2e789b-3a50-4ed5-9afd-0f308c639910
+X-API-KEY: {{ApiKey}}
+Content-Type: application/json
+Accept: application/json
+
+###
+
+GET {{AnalyticsServer_HostAddress}}/adjust/retention?adgroup_name={adgroup_name}&campaign_name={campaign_name}&app_version={app_version}&creative_name={creative_name}&is_organic={is_organic}&app_id={app_id}&android_id={android_id}&idfa={idfa}&random_user_id={random_user_id}
+X-API-KEY: {{ApiKey}}
+Content-Type: application/json
+Accept: application/json
+
+###
+
 POST {{AnalyticsServer_HostAddress}}/addEvents
+X-API-KEY: {{ApiKey}}
 Content-Type: application/json
 Accept: application/json
 

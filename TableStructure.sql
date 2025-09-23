@@ -11,7 +11,8 @@ CREATE TABLE default.analytics_bool_parameters
 
     `Value` Bool
 )
-ENGINE = StripeLog;
+ENGINE = MergeTree
+ORDER BY id; 
 
 
 -- `default`.analytics_datetime_parameters definition
@@ -27,7 +28,8 @@ CREATE TABLE default.analytics_datetime_parameters
 
     `Value` DateTime
 )
-ENGINE = StripeLog;
+ENGINE = MergeTree
+ORDER BY id; 
 
 
 -- `default`.analytics_double_parameters definition
@@ -43,7 +45,8 @@ CREATE TABLE default.analytics_double_parameters
 
     `Value` Float64
 )
-ENGINE = StripeLog;
+ENGINE = MergeTree
+ORDER BY id; 
 
 
 -- `default`.analytics_events definition
@@ -63,7 +66,8 @@ CREATE TABLE default.analytics_events
 
     `EventName` String
 )
-ENGINE = StripeLog;
+ENGINE = MergeTree
+ORDER BY id; 
 
 
 -- `default`.analytics_guid_parameters definition
@@ -79,7 +83,8 @@ CREATE TABLE default.analytics_guid_parameters
 
     `Value` UUID
 )
-ENGINE = StripeLog;
+ENGINE = MergeTree
+ORDER BY id; 
 
 
 -- `default`.analytics_int_parameters definition
@@ -95,7 +100,8 @@ CREATE TABLE default.analytics_int_parameters
 
     `Value` Int32
 )
-ENGINE = StripeLog;
+ENGINE = MergeTree
+ORDER BY id; 
 
 
 -- `default`.analytics_string_parameters definition
@@ -111,4 +117,5 @@ CREATE TABLE default.analytics_string_parameters
 
     `Value` String
 )
-ENGINE = StripeLog;
+ENGINE = MergeTree
+ORDER BY id;
