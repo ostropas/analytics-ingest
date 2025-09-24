@@ -48,6 +48,12 @@ public class Program
         if (!string.IsNullOrEmpty(apiKey))
             app.Use(async (context, next) =>
             {
+                if (context.Request.Path.StartsWithSegments("/adjust"))
+                {
+                    await next();
+                    return;
+                }
+                
                 if (!context.Request.Headers.TryGetValue("X-API-KEY", out var extractedApiKey) ||
                     extractedApiKey != apiKey)
                 {
