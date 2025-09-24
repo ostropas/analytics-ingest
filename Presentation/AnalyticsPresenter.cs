@@ -12,6 +12,11 @@ public class AnalyticsPresenter : IAnalyticsPresenter
 {
     private const string KUserId = "user_id";
     private const string KAppVersion = "app_version";
+
+    private static HashSet<string> StringAdjustParams = new HashSet<string>()
+    {
+        "app_id"
+    };
     
     private readonly AnalyticsModel _analyticsModel;
     private readonly IDataPool _dataPool;
@@ -126,6 +131,12 @@ public class AnalyticsPresenter : IAnalyticsPresenter
             if (queryItem.Key == KUserId || queryItem.Key == KAppVersion) continue;
             var val = queryItem.Value;
 
+            if (StringAdjustParams.Contains(queryItem.Key))
+            {
+                converter.AddParameter(eventId, queryItem.Key, val.ToString());
+                continue;
+            }
+
             if (int.TryParse(val, out var intVal))
             {
                 converter.AddParameter(eventId, queryItem.Key, intVal);
@@ -156,7 +167,7 @@ public class AnalyticsPresenter : IAnalyticsPresenter
                 continue;
             }
             
-            converter.AddParameter(eventId, queryItem.Key, val);
+            converter.AddParameter(eventId, queryItem.Key, val.ToString());
         }
         
         if (sb != null)
