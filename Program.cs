@@ -1,3 +1,4 @@
+using System.Text.Json;
 using AnalyticsServer.Caching;
 using AnalyticsServer.Model;
 using AnalyticsServer.Model.Pool;
@@ -64,15 +65,50 @@ public class Program
 
                 await next();
             });
+        
+        app.Use(async (context, next) =>
+        {
+            if (HttpMethods.IsPost(context.Request.Method))
+            {
+                try
+                {
+                    await next();
+                }
+                catch (JsonException jsonEx)
+                {
+                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                    await context.Response.WriteAsJsonAsync(new { error = $"Json parse error: {jsonEx.Message}" });
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                    await context.Response.WriteAsJsonAsync(new { error = $"Error: {ex.Message}" });
+                    return;
+                }
+            }
+            else
+            {
+                await next();
+            }
+        });
 
         app.MapPost("/addEvent",
-                (AddEventRequest request, IAnalyticsPresenter analyticsPresenter) =>
-                    analyticsPresenter.AddEvent(request))
+                async (HttpRequest request, IAnalyticsPresenter analyticsPresenter) =>
+                {
+                    var req = await request.ReadFromJsonAsync<AddEventRequest>();
+                    if (req == null) throw new Exception("Can't parse request");
+                    return analyticsPresenter.AddEvent(req);
+                })
             .WithName("AddEvent");
 
         app.MapPost("/addEvents",
-                (AddEventsRequest request, IAnalyticsPresenter analyticsPresenter) =>
-                    analyticsPresenter.AddEvents(request.Events))
+            async (HttpRequest request, IAnalyticsPresenter analyticsPresenter) =>
+            {
+                var req = await request.ReadFromJsonAsync<AddEventsRequest>();
+                if (req == null) throw new Exception("Can't parse request");
+                return analyticsPresenter.AddEvents(req.Events);
+            })
             .WithName("AddEvents");
 
         app.MapGet("/adjust/{type}",
