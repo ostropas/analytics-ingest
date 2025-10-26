@@ -26,6 +26,17 @@ public class Program
         builder.Services.AddScoped<AnalyticsModel>();
         builder.Services.AddTransient<AnalyticsDbContext>();
         builder.Services.AddSingleton<Func<AnalyticsDbContext>>(sp => sp.GetRequiredService<AnalyticsDbContext>);
+        
+        builder.Services.AddLogging(config =>
+        {
+            config.AddSimpleConsole(options =>
+            {
+                options.TimestampFormat = "[yyyy-MM-dd HH:mm:ss] ";
+                options.IncludeScopes = true;
+                // You can set other options here if needed
+            });
+        });
+
 
         var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING") ??
                                builder.Configuration.GetConnectionString("ClickHouse");

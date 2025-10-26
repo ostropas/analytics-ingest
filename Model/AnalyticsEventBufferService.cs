@@ -19,17 +19,19 @@ public class AnalyticsEventBufferService : BackgroundService
     private readonly IDataPool _dataPool;
     private readonly Func<AnalyticsDbContext> _dbContextFactory;
     private readonly IObjectPool _objectPool;
+    private readonly ILogger<AnalyticsEventBufferService> _logger;
 
     public AnalyticsEventBufferService(ICacheService<string> cacheService,
         IDataPool dataPool,
         Func<AnalyticsDbContext> dbContextFactory,
         IConfiguration configuration,
-        IObjectPool objectPool)
+        IObjectPool objectPool, ILogger<AnalyticsEventBufferService> logger)
     {
         _cacheService = cacheService;
         _dataPool = dataPool;
         _dbContextFactory = dbContextFactory;
         _objectPool = objectPool;
+        _logger = logger;
         _bufferAwaitSeconds = int.Parse(configuration["BufferAwaitSeconds"] ?? "1");
         _bufferMaxSize = int.Parse(configuration["BufferMaxSize"] ?? "1");
     }
@@ -66,7 +68,7 @@ public class AnalyticsEventBufferService : BackgroundService
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            _logger.LogCritical(e.ToString());
         }
 
         return (task, combinedDisposable);
@@ -88,7 +90,7 @@ public class AnalyticsEventBufferService : BackgroundService
     
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        Console.WriteLine("Flush await seconds: " + _bufferAwaitSeconds);
+        _logger.LogInformation($"Flush await seconds: {_bufferAwaitSeconds}");
         while (!stoppingToken.IsCancellationRequested)
         {
             var eventRes = Insert<AnalyticsEvent>(MemoryCacheKeys.KAnalyticCacheKey,
@@ -135,7 +137,7 @@ public class AnalyticsEventBufferService : BackgroundService
                 }
                 catch (Exception e)
                 {
-                    Console.WriteLine(e);
+                    _logger.LogCritical(e.ToString());
                 }
 
                 foreach (var disposable in _disposables)

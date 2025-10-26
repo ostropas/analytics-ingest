@@ -17,26 +17,29 @@ public class AnalyticsPresenter : IAnalyticsPresenter
     {
         "app_id"
     };
-    
+
     private readonly AnalyticsModel _analyticsModel;
     private readonly IDataPool _dataPool;
     private readonly IObjectPool _objectPool;
+    private readonly ILogger<AnalyticsPresenter> _logger;
 
-    public AnalyticsPresenter(AnalyticsModel analyticsModel, IDataPool dataPool, IObjectPool objectPool)
+    public AnalyticsPresenter(AnalyticsModel analyticsModel, IDataPool dataPool, IObjectPool objectPool,
+        ILogger<AnalyticsPresenter> logger)
     {
         _analyticsModel = analyticsModel;
         _dataPool = dataPool;
         _objectPool = objectPool;
+        _logger = logger;
     }
 
     private void Validate(AddEventRequest request)
     {
         if (string.IsNullOrEmpty(request.EventName))
             throw new Exception("event_name is required");
-        
+
         if (string.IsNullOrEmpty(request.AppVersion))
             throw new Exception("app_version is required");
-        
+
         if (request.UserId == Guid.Empty)
             throw new Exception("user_id is required");
 
@@ -46,7 +49,7 @@ public class AnalyticsPresenter : IAnalyticsPresenter
             {
                 if (string.IsNullOrEmpty(parameter.Key))
                     throw new Exception("Parameter name is required");
-                
+
                 if (parameter.Value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
                     throw new Exception("Parameter value is required");
             }
@@ -60,7 +63,7 @@ public class AnalyticsPresenter : IAnalyticsPresenter
         Internal_AddEvent(converter);
         return Responses.Ok();
     }
-    
+
     public BaseResponse AddEvents(ICollection<AddEventRequest> request)
     {
         if (request == null || request.Count == 0)
@@ -75,6 +78,7 @@ public class AnalyticsPresenter : IAnalyticsPresenter
             var converter = Convert(requestEvent);
             Internal_AddEvent(converter);
         }
+
         return Responses.Ok();
     }
 
@@ -89,11 +93,11 @@ public class AnalyticsPresenter : IAnalyticsPresenter
     {
         var eventId = Guid.NewGuid();
         var query = context.Request.Query;
-        
+
         StringBuilder? sb = null;
         Guid userId = Guid.Empty;
         string appVersion = string.Empty;
-        
+
         if (query.TryGetValue(KUserId, out var userIdValue))
         {
             if (Guid.TryParse(userIdValue.ToString(), out var userIdRes))
@@ -121,9 +125,10 @@ public class AnalyticsPresenter : IAnalyticsPresenter
             sb ??= new StringBuilder();
             sb.AppendLine($"Adjust event {type} without parameter app_version");
         }
-        
+
         var eventArray = _objectPool.Rent(6);
-        var evt = new AnalyticsEvent(eventId, appVersion, userId, DateTime.UtcNow, DateTime.UtcNow, $"adjust_{type}", eventArray);
+        var evt = new AnalyticsEvent(eventId, appVersion, userId, DateTime.UtcNow, DateTime.UtcNow, $"adjust_{type}",
+            eventArray);
         var converter = new ParametersConverter(evt, _objectPool, _dataPool);
 
         foreach (var queryItem in query)
@@ -166,32 +171,33 @@ public class AnalyticsPresenter : IAnalyticsPresenter
                 converter.AddParameter(eventId, queryItem.Key, guidVal);
                 continue;
             }
-            
+
             converter.AddParameter(eventId, queryItem.Key, val.ToString());
         }
-        
+
         if (sb != null)
         {
             var request = context.Request;
             var url = $"{request.Scheme}://{request.Host}{request.Path}{request.QueryString}";
             sb.AppendLine($"Url: {url}");
-            Console.WriteLine(sb.ToString());
+            _logger.LogInformation(sb.ToString());
         }
-        
+
         converter.CopyArrays();
 
         return converter;
     }
-    
+
     private ParametersConverter Convert(AddEventRequest request)
     {
         var id = Guid.NewGuid();
         var eventArray = _objectPool.Rent(6);
-        var analyticsEvent = new AnalyticsEvent(id, request.AppVersion, request.UserId, request.UserTimestamp, DateTime.UtcNow, request.EventName, eventArray);
+        var analyticsEvent = new AnalyticsEvent(id, request.AppVersion, request.UserId, request.UserTimestamp,
+            DateTime.UtcNow, request.EventName, eventArray);
         var converter = new ParametersConverter(analyticsEvent, _objectPool, _dataPool);
 
         if (request.Parameters == null) return converter;
-        
+
         foreach (var parameter in request.Parameters)
         {
             if (parameter.Value.ValueKind == JsonValueKind.Number)
@@ -201,14 +207,14 @@ public class AnalyticsPresenter : IAnalyticsPresenter
                     converter.AddParameter(id, parameter.Key, intValue);
                     continue;
                 }
-                
+
                 if (parameter.Value.TryGetDouble(out var value))
                 {
                     converter.AddParameter(id, parameter.Key, value);
                     continue;
                 }
             }
-            
+
             if (parameter.Value.ValueKind is JsonValueKind.False or JsonValueKind.True)
             {
                 converter.AddParameter(id, parameter.Key, parameter.Value.GetBoolean());
@@ -220,34 +226,36 @@ public class AnalyticsPresenter : IAnalyticsPresenter
                 converter.AddParameter(id, parameter.Key, dateTime);
                 continue;
             }
-            
+
             if (parameter.Value.TryGetGuid(out var guid))
             {
                 converter.AddParameter(id, parameter.Key, guid);
                 continue;
             }
-            
+
             var str = parameter.Value.GetString();
             if (str is null)
                 throw new Exception($"Cant parse parameter {parameter.Key}");
-            
+
             converter.AddParameter(id, parameter.Key, str);
         }
-        
+
         converter.CopyArrays();
         return converter;
     }
 
     private void Internal_AddEvent(ParametersConverter converter)
     {
-        
         var parametersCount = converter.ParametersCount;
         _analyticsModel.AddEvent(converter.AnalyticsEvent);
         _analyticsModel.AddBoolParameters(converter.BoolParameters, parametersCount[typeof(AnalyticsBoolParameter)]);
-        _analyticsModel.AddDateTimeParameters(converter.DateTimeParameters, parametersCount[typeof(AnalyticsDateTimeParameter)]);
-        _analyticsModel.AddDoubleParameters(converter.DoubleParameters, parametersCount[typeof(AnalyticsDoubleParameter)]);
+        _analyticsModel.AddDateTimeParameters(converter.DateTimeParameters,
+            parametersCount[typeof(AnalyticsDateTimeParameter)]);
+        _analyticsModel.AddDoubleParameters(converter.DoubleParameters,
+            parametersCount[typeof(AnalyticsDoubleParameter)]);
         _analyticsModel.AddGuidParameters(converter.GuidParameters, parametersCount[typeof(AnalyticsGuidParameter)]);
         _analyticsModel.AddIntParameters(converter.IntParameters, parametersCount[typeof(AnalyticsIntParameter)]);
-        _analyticsModel.AddStringParameters(converter.StringParameters, parametersCount[typeof(AnalyticsStringParameter)]);
+        _analyticsModel.AddStringParameters(converter.StringParameters,
+            parametersCount[typeof(AnalyticsStringParameter)]);
     }
 }
