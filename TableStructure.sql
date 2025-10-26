@@ -12,7 +12,7 @@ CREATE TABLE default.analytics_bool_parameters
     `Value` Bool
 )
 ENGINE = MergeTree
-ORDER BY id; 
+ORDER BY (AnalyticsEventId, Name);
 
 
 -- `default`.analytics_datetime_parameters definition
@@ -29,7 +29,7 @@ CREATE TABLE default.analytics_datetime_parameters
     `Value` DateTime
 )
 ENGINE = MergeTree
-ORDER BY id; 
+ORDER BY (AnalyticsEventId, Name);
 
 
 -- `default`.analytics_double_parameters definition
@@ -46,7 +46,7 @@ CREATE TABLE default.analytics_double_parameters
     `Value` Float64
 )
 ENGINE = MergeTree
-ORDER BY id; 
+ORDER BY (AnalyticsEventId, Name);
 
 
 -- `default`.analytics_events definition
@@ -67,7 +67,7 @@ CREATE TABLE default.analytics_events
     `EventName` String
 )
 ENGINE = MergeTree
-ORDER BY id; 
+ORDER BY (EventName, UserId);
 
 
 -- `default`.analytics_guid_parameters definition
@@ -84,7 +84,7 @@ CREATE TABLE default.analytics_guid_parameters
     `Value` UUID
 )
 ENGINE = MergeTree
-ORDER BY id; 
+ORDER BY (AnalyticsEventId, Name);
 
 
 -- `default`.analytics_int_parameters definition
@@ -101,7 +101,7 @@ CREATE TABLE default.analytics_int_parameters
     `Value` Int32
 )
 ENGINE = MergeTree
-ORDER BY id; 
+ORDER BY (AnalyticsEventId, Name);
 
 
 -- `default`.analytics_string_parameters definition
@@ -118,4 +118,4 @@ CREATE TABLE default.analytics_string_parameters
     `Value` String
 )
 ENGINE = MergeTree
-ORDER BY id;
+ORDER BY (AnalyticsEventId, Name);
