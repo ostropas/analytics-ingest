@@ -24,8 +24,8 @@ public class Program
         builder.Services.AddSingleton<IObjectPool, ObjectPool>();
         builder.Services.AddSingleton<ICacheService<string>, CacheService<string>>();
         builder.Services.AddScoped<AnalyticsModel>();
-        builder.Services.AddTransient<AnalyticsDbContext>();
-        builder.Services.AddSingleton<Func<AnalyticsDbContext>>(sp => sp.GetRequiredService<AnalyticsDbContext>);
+        builder.Services.AddTransient<IAnalyticsDbContext, AnalyticsDbContext>();
+        builder.Services.AddSingleton<Func<IAnalyticsDbContext>>(sp => sp.GetRequiredService<IAnalyticsDbContext>);
         
         builder.Services.AddLogging(config =>
         {

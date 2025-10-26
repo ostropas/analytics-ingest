@@ -17,13 +17,13 @@ public class AnalyticsEventBufferService : BackgroundService
     private List<Task> _tasks = new(_insertCount);
     private readonly ICacheService<string> _cacheService;
     private readonly IDataPool _dataPool;
-    private readonly Func<AnalyticsDbContext> _dbContextFactory;
+    private readonly Func<IAnalyticsDbContext> _dbContextFactory;
     private readonly IObjectPool _objectPool;
     private readonly ILogger<AnalyticsEventBufferService> _logger;
 
     public AnalyticsEventBufferService(ICacheService<string> cacheService,
         IDataPool dataPool,
-        Func<AnalyticsDbContext> dbContextFactory,
+        Func<IAnalyticsDbContext> dbContextFactory,
         IConfiguration configuration,
         IObjectPool objectPool, ILogger<AnalyticsEventBufferService> logger)
     {
@@ -36,7 +36,7 @@ public class AnalyticsEventBufferService : BackgroundService
         _bufferMaxSize = int.Parse(configuration["BufferMaxSize"] ?? "1");
     }
 
-    private (Task, IDisposable?) Insert<T>(string cacheName, Func<T[], int, AnalyticsDbContext, Task> func, Action<T> disposeObj) where T : struct
+    private (Task, IDisposable?) Insert<T>(string cacheName, Func<T[], int, IAnalyticsDbContext, Task> func, Action<T> disposeObj) where T : struct
     {
         var buffer = _cacheService.GetOrCreate<BufferObject<T>>(cacheName);
         if (buffer.Count == 0)
@@ -94,38 +94,38 @@ public class AnalyticsEventBufferService : BackgroundService
         while (!stoppingToken.IsCancellationRequested)
         {
             var eventRes = Insert<AnalyticsEvent>(MemoryCacheKeys.KAnalyticCacheKey,
-                (e, count, context) => context.InsertEventsAsync(e, count),
+                (e, count, context) => context.InsertEventsAsync(e, count, stoppingToken),
                 obj => _objectPool.Return(obj.Values)
                 );
             AddToCache(eventRes);
             
             var boolRes = Insert<AnalyticsBoolParameter>(MemoryCacheKeys.KBoolParameterKey,
-                (e, count, context) => context.InsertBooleanParametersAsync(e, count),
+                (e, count, context) => context.InsertBooleanParametersAsync(e, count, stoppingToken),
                 obj => _objectPool.Return(obj.Values));
             AddToCache(boolRes);
             
             var dateTimeRes = Insert<AnalyticsDateTimeParameter>(MemoryCacheKeys.KDateTimeParameterKey,
-                (e, count, context) => context.InsertDateTimeParametersAsync(e, count),
+                (e, count, context) => context.InsertDateTimeParametersAsync(e, count, stoppingToken),
                 obj => _objectPool.Return(obj.Values));
             AddToCache(dateTimeRes);
             
             var doubleRes = Insert<AnalyticsDoubleParameter>(MemoryCacheKeys.KDoubleParameterKey,
-                (e, count, context) => context.InsertDoubleTimeParametersAsync(e, count),
+                (e, count, context) => context.InsertDoubleTimeParametersAsync(e, count, stoppingToken),
                 obj => _objectPool.Return(obj.Values));
             AddToCache(doubleRes);
             
             var guidRes = Insert<AnalyticsGuidParameter>(MemoryCacheKeys.KGuidParameterKey,
-                (e, count, context) => context.InsertGuidParametersAsync(e, count),
+                (e, count, context) => context.InsertGuidParametersAsync(e, count, stoppingToken),
                 obj => _objectPool.Return(obj.Values));
             AddToCache(guidRes);
             
             var intRes = Insert<AnalyticsIntParameter>(MemoryCacheKeys.KIntParameterKey,
-                (e, count, context) => context.InsertIntParametersAsync(e, count),
+                (e, count, context) => context.InsertIntParametersAsync(e, count, stoppingToken),
                 obj => _objectPool.Return(obj.Values));
             AddToCache(intRes);
             
             var stringRes = Insert<AnalyticsStringParameter>(MemoryCacheKeys.KStringParameterKey,
-                (e, count, context) => context.InsertStringParametersAsync(e, count),
+                (e, count, context) => context.InsertStringParametersAsync(e, count, stoppingToken),
                 obj => _objectPool.Return(obj.Values));
             AddToCache(stringRes);
 
