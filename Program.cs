@@ -49,6 +49,8 @@ public class Program
         {
             app.MapOpenApi();
         }
+        
+        app.UseMiddleware<RequestsCounterMiddleware>();
 
         var apiKey = Environment.GetEnvironmentVariable("API_KEY") ??
                      builder.Configuration.GetValue<string>("ApiKey");
